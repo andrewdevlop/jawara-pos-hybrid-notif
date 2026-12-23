@@ -492,15 +492,10 @@ try{
  }
 }catch(pendingRestoreError){console.warn('Pemulihan pesanan sementara:',pendingRestoreError)}
 if(!Array.isArray(db.attendance)) db.attendance=[];
-if(!db.printer)db.printer={profile:'eppos',mode:'spp',width:58};if(!db.pending)db.pending=[];if(!db.receiptInfo)db.receiptInfo={address:'',wa:'',ig:''};db.menu.forEach(m=>{if(m.hpp===undefined)m.hpp=0;if(m.stock===undefined)m.stock=0;if(m.minStock===undefined)m.minStock=5;});db.menu.forEach(m=>{if(m.hpp===undefined)m.hpp=0;if(m.price===undefined)m.price=0;if(m.recipeNote===undefined)m.recipeNote='';});if(db.deletePin==='1234')db.deletePin='';if(!db.cashOpenings)db.cashOpenings={};if(!Array.isArray(db.cashMovements))db.cashMovements=[];if(!Number.isFinite(Number(db.cashFundOpening)))db.cashFundOpening=0;if(!db.categories || db.brandCatalogVersion!=='JAWARA_1'){
- db.menu=DEFAULT_MENU.map(m=>({...m}));
- db.categories=['Makanan','Snack','Minuman'];
- db.brandCatalogVersion='JAWARA_1';
- db.branchName='Jawara Restaurant & Cafe';
- db.receiptInfo={address:'',wa:'',ig:''};
- db.logoData='';
- db.recipes={};db.ingredients=[];db.stockItems=[];db.stockSeedV43='JAWARA_1';
- localStorage.setItem('jawara_pos_v1',JSON.stringify(db));
+if(!db.categories){
+  db.categories=[...new Set([...(db.menu||[]).map(m=>m.category||'Lainnya'),'Makanan','Snack','Minuman'])];
+  if(!db.brandCatalogVersion) db.brandCatalogVersion='JAWARA_1';
+  try{localStorage.setItem('jawara_pos_v1',JSON.stringify(db));}catch(e){}
 }
 const __jawaraToppingItems=[];
 let __jawaraToppingChanged=false;
