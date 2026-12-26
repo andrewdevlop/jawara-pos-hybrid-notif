@@ -374,7 +374,7 @@ body>header .brand{
 <div class="panel"><div class="row"><h2>Pesanan</h2><span class="spacer"></span><button type="button" class="secondary" id="saveDraft" style="touch-action:manipulation;position:relative;z-index:2">Simpan Pesanan</button><button class="secondary" id="clear">Kosongkan</button></div><div id="cart"></div><div id="mokatOrderTools" class="panel" style="margin-top:12px"><div class="row" style="gap:8px;margin-bottom:8px;width:100%"><button type="button" id="btnDineIn" class="secondary">Dine In</button><button type="button" id="btnTakeAway" class="secondary">Take Away</button></div><div class="row" style="gap:8px;margin-bottom:8px;width:100%"><input id="tableNo" placeholder="No. Meja" style="flex:1"><input id="orderNote" placeholder="Catatan pesanan..." style="flex:2"></div>
 <div class="row" style="gap:8px;flex-wrap:wrap"><label style="flex:1;min-width:190px">Diskon & Voucher<br><select id="mokatPromoSelect" class="full"><option value="">Pilih Diskon / Voucher</option><option value="manual">Diskon Promo</option><option value="free1">Voucher Gratis</option><option value="v50">Voucher Potongan</option><option value="clear">Hapus Diskon / Voucher</option></select></label><button type="button" id="mokatOtherToggle" class="secondary" aria-expanded="false">Fitur Pesanan Lain</button></div><div id="mokatExtraActions" class="row" hidden style="margin-top:8px"><button type="button" id="mokatNote" class="secondary" onclick="window.orderNote=prompt('Catatan:',window.orderNote||'')" 📝 Catatan Pesanan</button></div>
 <div id="mokatOrderMeta" class="muted" style="margin-top:8px">Ongkir: Rp0 · Catatan: - · Referral: -</div></div><div id="pendingOrders" class="panel" style="margin-top:12px;background:#f8faf7"><b>Pesanan Berjalan / Belum Bayar</b><div id="pendingList" class="muted">Belum ada pesanan tersimpan.</div></div><hr><div class="row">Total <span class="spacer"></span><b class="total" id="total">Rp0</b></div><p>Metode pembayaran</p><select id="pay" class="full"><option>Tunai</option><option>QRIS</option><option>GoFood</option><option>ShopeeFood</option><option>Grab Food</option><option>ShopeePay</option></select><p>Uang diterima (tunai)</p><input id="cash" type="number" class="full" placeholder="Nominal diterima"><p class="row">Kembalian <span class="spacer"></span><b id="change">Rp0</b></p><button id="bill" class="secondary full" style="margin-bottom:8px">Cetak Bill / Tagihan</button><button id="checkout" class="primary full">Bayar & Selesaikan Transaksi</button></div></div></section>
-<section id="transaksi" class="view"><div class="panel"><div class="row"><div><h2 style="margin:0">Riwayat Transaksi Penjualan</h2><small class="muted">Daftar item yang terjual beserta jumlah, total, dan metode pembayarannya.</small></div><span class="spacer"></span><label>Dari tanggal <input type="date" id="txFrom"></label><label>Sampai tanggal <input type="date" id="txTo"></label><button type="button" id="txApply" class="primary">Tampilkan</button></div><div class="kpis" style="margin-top:12px"><div class="kpi"><span>Jumlah Transaksi</span><b id="txCount">0</b></div><div class="kpi"><span>Item Terjual</span><b id="txQty">0</b></div><div class="kpi"><span>Total Penjualan</span><b id="txRevenue">Rp0</b></div></div></div><div class="panel"><div class="row"><h3>Detail penjualan per transaksi</h3><span class="spacer"></span><button type="button" id="txCsv" class="secondary">Ekspor CSV</button></div><div class="tablewrap"><table><thead><tr><th>Tanggal & Waktu</th><th>Item Terjual</th><th>Jumlah Item</th><th>Metode Pembayaran</th><th>Total</th><th>Untung setelah HPP</th><th>Kasir</th><th>Aksi</th></tr></thead><tbody id="txRows"></tbody></table></div><small class="muted">Pilih rentang tanggal untuk melihat produk apa saja yang terjual pada tanggal tersebut dan cara pembayarannya.</small></div></section> <section id="laporan" class="view"><div class="panel" id="jawaraSalesAnalytics"><div class="row"><div><h2 style="margin:0">Grafik Penjualan & Keuntungan</h2><small class="muted">Perbandingan omzet dan laba setelah HPP 35%.</small></div><span class="spacer"></span><label>Periode <select id="jawaraChartPeriod"><option value="daily">Harian</option><option value="weekly">Mingguan</option><option value="monthly">Bulanan</option></select></label><button type="button" class="secondary" id="jawaraChartRefresh">Perbarui Grafik</button></div><div id="jawaraChartSummary" class="kpis" style="margin-top:10px"></div><div id="jawaraSalesChart" style="width:100%;min-height:240px;overflow:hidden;margin-top:8px"></div><small class="muted">Batang menunjukkan omzet. Garis menunjukkan omzet dan laba setelah HPP serta pengeluaran.</small></div><div class="panel" id="dailySharePanel"><div class="row"><div><h2 style="margin:0">Laporan Harian</h2><small class="muted">Ringkasan penjualan, pengeluaran, HPP, dan laba untuk satu tanggal.</small></div><span class="spacer"></span><label>Dari tanggal <input type="date" id="dailyReportFrom"></label><label>Sampai tanggal <input type="date" id="dailyReportTo"></label><button type="button" id="applyDailyRange" class="secondary">Tampilkan</button><button type="button" id="dailyThisMonth" class="secondary">Bulan Ini</button><input type="hidden" id="dailyReportDate"></div><div class="kpis" style="margin-top:12px"><div class="kpi"><span>Omzet</span><b id="dRevenue">Rp0</b></div><div class="kpi"><span>Pengeluaran</span><b id="dExpense">Rp0</b></div><div class="kpi"><span>Laba Kotor</span><b id="dGross">Rp0</b></div><div class="kpi"><span>Laba Bersih</span><b id="dNet">Rp0</b></div></div><div id="dailyReportText" class="panel" style="margin:12px 0 0;background:#0b0f15;white-space:pre-wrap;line-height:1.65"></div><div class="row" style="margin-top:12px"><button type="button" id="shareDailyWA" class="primary">Bagikan ke WhatsApp</button><button type="button" id="shareDailyEmail" class="secondary">Kirim ke Email</button><button type="button" id="copyDailyReport" class="secondary">Salin Laporan</button></div><small class="muted">WhatsApp dan email akan terbuka dengan isi laporan yang sudah disiapkan. Periksa lalu tekan Kirim.</small></div><div class="row"><h2>Laporan Penjualan & Keuangan</h2><button type="button" id="jawaraDownloadReport" class="secondary">Download Laporan</button><button type="button" id="jawaraDownloadPDF" class="primary">Download PDF</button><span class="spacer"></span><label>Dari <input type="date" id="rfrom"></label><label>Sampai <input type="date" id="rto"></label><input type="hidden" id="rd"><button type="button" class="primary" id="jawaraDownloadReport">Download Laporan</button><button type="button" class="secondary" id="jawaraDownloadPDF">Download PDF</button></div><div class="panel"><div class="formgrid"><label>Kas awal periode (Rp)<input type="number" id="openingCash" placeholder="Masukkan kas awal"></label><div><small class="muted">Kas tunai masuk</small><h3 id="cashIn">Rp0</h3></div><div><small class="muted">Kas akhir periode</small><h3 id="cashClosing">Rp0</h3></div></div><p class="muted">Kas akhir = kas awal + penjualan tunai − pengeluaran tunai. QRIS/non-tunai dihitung terpisah.</p><button id="saveOpening" class="secondary">Simpan Kas Awal</button></div><div class="kpis"><div class="kpi"><span>Omzet</span><b id="omzet">Rp0</b></div><div class="kpi"><span>Pengeluaran</span><b id="expenseTotal">Rp0</b></div><div class="kpi"><span>Penjualan Bersih</span><b id="net">Rp0</b></div><div class="kpi"><span>Transaksi</span><b id="count">0</b></div><div class="kpi"><span>Penjualan Tunai</span><b id="cashSales">Rp0</b></div><div class="kpi"><span>QRIS / Non-tunai</span><b id="nonCashSales">Rp0</b></div><div class="kpi"><span>Belanja Tunai</span><b id="cashExpenses">Rp0</b></div></div><div class="panel" id="paymentBreakdownPanel"><div class="row"><h3>Rincian Omzet per Metode Pembayaran</h3><span class="spacer"></span><button type="button" id="sharePeriodWA" class="primary">Bagikan Periode ke WhatsApp</button></div><div class="tablewrap"><table><thead><tr><th>Metode Pembayaran</th><th>Jumlah Transaksi</th><th>Total Omzet</th></tr></thead><tbody id="paymentBreakdownRows"></tbody><tfoot><tr><th>Total</th><th id="paymentBreakdownCount">0</th><th id="paymentBreakdownTotal">Rp0</th></tr></tfoot></table></div><small class="muted">Omzet dikelompokkan berdasarkan metode pembayaran pada rentang tanggal yang dipilih. </small></div>
+<section id="transaksi" class="view"><div class="panel"><div class="row"><div><h2 style="margin:0">Riwayat Transaksi Penjualan</h2><small class="muted">Daftar item yang terjual beserta jumlah, total, dan metode pembayarannya.</small></div><span class="spacer"></span><label>Dari tanggal <input type="date" id="txFrom"></label><label>Sampai tanggal <input type="date" id="txTo"></label><button type="button" id="txApply" class="primary">Tampilkan</button></div><div class="kpis" style="margin-top:12px"><div class="kpi"><span>Jumlah Transaksi</span><b id="txCount">0</b></div><div class="kpi"><span>Item Terjual</span><b id="txQty">0</b></div><div class="kpi"><span>Total Penjualan</span><b id="txRevenue">Rp0</b></div></div></div><div class="panel"><div class="row"><h3>Detail penjualan per transaksi</h3><span class="spacer"></span><button type="button" id="txCsv" class="secondary">Ekspor CSV</button></div><div class="tablewrap"><table><thead><tr><th>Tanggal & Waktu</th><th>Item Terjual</th><th>Jumlah Item</th><th>Metode Pembayaran</th><th>Total</th><th>Untung setelah HPP</th><th>Kasir</th><th>Aksi</th></tr></thead><tbody id="txRows"></tbody></table></div><small class="muted">Pilih rentang tanggal untuk melihat produk apa saja yang terjual pada tanggal tersebut dan cara pembayarannya.</small></div></section> <section id="laporan" class="view"><div class="panel" id="jawaraSalesAnalytics"><div class="row"><div><h2 style="margin:0">Grafik Penjualan & Keuntungan</h2><small class="muted">Perbandingan omzet dan laba setelah HPP 35%.</small></div><span class="spacer"></span><label>Periode <select id="jawaraChartPeriod"><option value="daily">Harian</option><option value="weekly">Mingguan</option><option value="monthly">Bulanan</option></select></label><button type="button" class="secondary" id="jawaraChartRefresh">Perbarui Grafik</button></div><div id="jawaraChartSummary" class="kpis" style="margin-top:10px"></div><div id="jawaraSalesChart" style="width:100%;min-height:240px;overflow:hidden;margin-top:8px"></div><small class="muted">Batang menunjukkan omzet. Garis menunjukkan omzet dan laba setelah HPP serta pengeluaran.</small></div><div class="panel" id="dailySharePanel"><div class="row"><div><h2 style="margin:0">Laporan Harian</h2><small class="muted">Ringkasan penjualan, pengeluaran, HPP, dan laba untuk satu tanggal.</small></div><span class="spacer"></span><label>Dari tanggal <input type="date" id="dailyReportFrom"></label><label>Sampai tanggal <input type="date" id="dailyReportTo"></label><button type="button" id="applyDailyRange" class="secondary">Tampilkan</button><button type="button" id="dailyThisMonth" class="secondary">Bulan Ini</button><input type="hidden" id="dailyReportDate"></div><div class="kpis" style="margin-top:12px"><div class="kpi"><span>Omzet</span><b id="dRevenue">Rp0</b></div><div class="kpi"><span>Pengeluaran</span><b id="dExpense">Rp0</b></div><div class="kpi"><span>Laba Kotor</span><b id="dGross">Rp0</b></div><div class="kpi"><span>Laba Bersih</span><b id="dNet">Rp0</b></div></div><div id="dailyReportText" class="panel" style="margin:12px 0 0;background:#0b0f15;white-space:pre-wrap;line-height:1.65"></div><div class="row" style="margin-top:12px"><button type="button" id="shareDailyWA" class="primary">Bagikan ke WhatsApp</button><button type="button" id="shareDailyEmail" class="secondary">Kirim ke Email</button><button type="button" id="copyDailyReport" class="secondary">Salin Laporan</button></div><small class="muted">WhatsApp dan email akan terbuka dengan isi laporan yang sudah disiapkan. Periksa lalu tekan Kirim.</small></div><div class="row"><h2>Laporan Penjualan & Keuangan</h2><button type="button" id="jawaraDownloadReport" class="secondary">Download Laporan</button><button type="button" id="jawaraDownloadPDF" class="primary">Download PDF</button><span class="spacer"></span><label>Dari <input type="date" id="rfrom"></label><label>Sampai <input type="date" id="rto"></label><input type="hidden" id="rd"></div><div class="panel"><div class="formgrid"><label>Kas awal periode (Rp)<input type="number" id="openingCash" placeholder="Masukkan kas awal"></label><div><small class="muted">Kas tunai masuk</small><h3 id="cashIn">Rp0</h3></div><div><small class="muted">Kas akhir periode</small><h3 id="cashClosing">Rp0</h3></div></div><p class="muted">Kas akhir = kas awal + penjualan tunai − pengeluaran tunai. QRIS/non-tunai dihitung terpisah.</p><button id="saveOpening" class="secondary">Simpan Kas Awal</button></div><div class="kpis"><div class="kpi"><span>Omzet</span><b id="omzet">Rp0</b></div><div class="kpi"><span>Pengeluaran</span><b id="expenseTotal">Rp0</b></div><div class="kpi"><span>Penjualan Bersih</span><b id="net">Rp0</b></div><div class="kpi"><span>Transaksi</span><b id="count">0</b></div><div class="kpi"><span>Penjualan Tunai</span><b id="cashSales">Rp0</b></div><div class="kpi"><span>QRIS / Non-tunai</span><b id="nonCashSales">Rp0</b></div><div class="kpi"><span>Belanja Tunai</span><b id="cashExpenses">Rp0</b></div></div><div class="panel" id="paymentBreakdownPanel"><div class="row"><h3>Rincian Omzet per Metode Pembayaran</h3><span class="spacer"></span><button type="button" id="sharePeriodWA" class="primary">Bagikan Periode ke WhatsApp</button></div><div class="tablewrap"><table><thead><tr><th>Metode Pembayaran</th><th>Jumlah Transaksi</th><th>Total Omzet</th></tr></thead><tbody id="paymentBreakdownRows"></tbody><tfoot><tr><th>Total</th><th id="paymentBreakdownCount">0</th><th id="paymentBreakdownTotal">Rp0</th></tr></tfoot></table></div><small class="muted">Omzet dikelompokkan berdasarkan metode pembayaran pada rentang tanggal yang dipilih. </small></div>
 <div class="panel" id="mokatClosingPanel" style="margin-top:14px;border:1px solid #d6a900">
  <div class="row"><h2>Penutupan Penjualan (Closing Shift)</h2><span class="spacer"></span><b id="closingStateBadge">Belum closing</b></div>
  <div class="formgrid">
@@ -476,7 +476,14 @@ const DEFAULT_MENU=[{"category":"Makanan","name":"Sate Kambing Murni 10 tusuk","
 const money=n=>'Rp'+Number(n||0).toLocaleString('id-ID'), today=()=>new Date().toLocaleDateString('en-CA');
 let db=JSON.parse(localStorage.getItem('jawara_pos_v1')||'null')||{menu:DEFAULT_MENU,sales:[],expenses:[],pending:[],staff:{name:'Bar',shift:'Shift 1 (08:00 - 17:00)',hours:''},deletePin:'',logo:'logo-mokat.png',branchName:'Jawara Restaurant & Cafe'},cart={},cat='Semua',editing=null,currentOrderId=null,menuPhotoData='';
 /* Restore built-in drink catalog if prior local browser data contains an empty/missing menu. */
-if(!Array.isArray(db.menu)||db.menu.length===0) db.menu=DEFAULT_MENU.map(m=>({...m}));
+if(!Array.isArray(db.menu)) db.menu=[];
+// Pulihkan katalog jika data lokal kosong/rusak, tanpa menghapus menu tambahan yang valid.
+db.menu=db.menu.filter(m=>m&&typeof m.name==='string'&&m.name.trim());
+if(!db.menu.length) db.menu=DEFAULT_MENU.map(m=>({...m}));
+else {
+ const existingNames=new Set(db.menu.map(m=>m.name.trim().toLowerCase()));
+ DEFAULT_MENU.forEach(m=>{if(!existingNames.has(m.name.toLowerCase()))db.menu.push({...m});});
+}
 /* Jawara master catalog migration: assign official SKU codes and seed prices from owner-provided price list without overwriting later price edits. */
 const JAWARA_MASTER_BY_NAME=new Map(DEFAULT_MENU.map(m=>[String(m.name).toLowerCase(),m]));
 (db.menu||[]).forEach(m=>{const base=JAWARA_MASTER_BY_NAME.get(String(m.name||'').toLowerCase());if(base){m.code=base.code;if(m.price===null||m.price===undefined||m.price===''||Number(m.price)===0)m.price=base.price;}});
@@ -529,18 +536,19 @@ if(db.ingredientCatalogVersion!=='JAWARA_2'){
 if(!db.staff)db.staff={name:'Bar',shift:'Shift 1 (08:00 - 17:00)',hours:''};if(typeof db.reportPin!=='string')db.reportPin='';
 const $=id=>document.getElementById(id);
 const save=()=>{
-  const payload=JSON.stringify(db);
-  let durable=true;
+  const payload=JSON.stringify(db);let durable=true;
   try{localStorage.setItem('jawara_pos_v1',payload);}
   catch(err){
     durable=false;
     try{sessionStorage.setItem('jawara_pos_v1',payload);}
-    catch(_){console.error('JAWARA: penyimpanan browser penuh/tidak tersedia.',err);}
+    catch(sessionErr){
+      // Jangan biarkan QuotaExceededError mematikan render/menu atau alur kasir.
+      console.warn('Penyimpanan perangkat penuh; data tetap aktif di sesi ini.',sessionErr||err);
+      durable=false;
+    }
   }
-  // Drafts also have their own small storage record so a large menu/photo database
-  // cannot silently prevent a pending order from being retained.
   try{localStorage.setItem('jawara_pos_pending_v1',JSON.stringify(Array.isArray(db.pending)?db.pending:[]));}
-  catch(pendingSaveError){console.error('JAWARA: pesanan sementara gagal disimpan permanen.',pendingSaveError);durable=false;}
+  catch(pendingSaveError){try{sessionStorage.setItem('jawara_pos_pending_v1',JSON.stringify(Array.isArray(db.pending)?db.pending:[]));}catch(_){} durable=false;}
   return durable;
 };
 if(__jawaraToppingChanged)save();
@@ -862,6 +870,9 @@ function testPrinter(){
 
 
 
+
+
+
 </body></html>`);w.document.close();w.onload=()=>setTimeout(()=>w.print(),250);
 }
 async function loadReceiptLogoBase64(){
@@ -1106,14 +1117,14 @@ function renderPending(){
   const count=(o.items||[]).reduce((a,i)=>a+Number(i.qty||0),0);
   const qrAlerts=(o.qrEvents||[]).map(e=>e.type==='waiter'?'🔔 Panggil waiter':e.type==='bill'?'🧾 Minta bill':'').filter(Boolean);
   const alertText=[...new Set(qrAlerts)].join(' · ');
-  return `<div class="row" style="padding:9px 0;border-bottom:1px solid #39414b;gap:6px;flex-wrap:wrap"><span style="flex:1;min-width:130px"><b>${esc(o.name||o.label||'Pesanan')}</b><br><small>${count} item · ${money(o.total||0)}</small>${alertText?`<br><small style="color:#f4bd43;font-weight:800">${esc(alertText)}</small>`:''}</span><button type="button" class="secondary" data-pending-resume="${esc(o.id)}">Lanjutkan</button><button type="button" class="secondary" data-kitchen-print="${esc(o.id)}">Cetak Dapur</button><button type="button" class="secondary" data-pending-bill="${esc(o.id)}">Bill</button><button type="button" class="danger" data-pending-delete="${esc(o.id)}">Hapus</button></div>`;
+  return `<div class="row" style="padding:9px 0;border-bottom:1px solid #39414b;gap:6px;flex-wrap:wrap"><span style="flex:1;min-width:130px"><b>${esc(o.name||o.label||'Pesanan')}</b><br><small>${esc(o.orderType||'Dine In')}${o.table?' · Meja '+esc(o.table):''} · ${count} item · ${money(o.total||0)}</small>${o.orderNote?`<br><small>Catatan: ${esc(o.orderNote)}</small>`:''}${alertText?`<br><small style="color:#f4bd43;font-weight:800">${esc(alertText)}</small>`:''}</span><button type="button" class="secondary" data-pending-resume="${esc(o.id)}">Lanjutkan</button><button type="button" class="secondary" data-kitchen-print="${esc(o.id)}">Cetak Dapur</button><button type="button" class="secondary" data-pending-bill="${esc(o.id)}">Bill</button><button type="button" class="danger" data-pending-delete="${esc(o.id)}">Hapus</button></div>`;
  }).join('');
  box.querySelectorAll('[data-pending-resume]').forEach(b=>b.onclick=()=>{
   const o=db.pending.find(x=>String(x.id)===b.dataset.pendingResume);if(!o)return;
   if(Object.keys(cart).length&&!confirm('Keranjang saat ini akan diganti dengan pesanan tersimpan. Lanjutkan?'))return;
   cart={};(o.items||[]).forEach(i=>{const key=i.cartKey||i.key||(i.baseName||i.name)+(i.variant?'|||'+i.variant:'');if(key)cart[key]=Number(i.qty||0)});
   orderMeta={discount:0,discountLabel:'',shipping:Number(o.shipping||0),note:o.note||'',referral:o.referral||'',voucher:null};
-  currentOrderId=o.id;renderCart();updateOrderMeta();
+  currentOrderId=o.id;window.jawaraOrderType=o.orderType||'Dine In';if($('tableNo'))$('tableNo').value=o.table||'';if($('orderNote'))$('orderNote').value=o.orderNote||'';renderCart();updateOrderMeta();
  });
  box.querySelectorAll('[data-kitchen-print]').forEach(b=>b.onclick=()=>{const o=db.pending.find(x=>String(x.id)===b.dataset.kitchenPrint);if(o)kitchenSlip(o);});
  box.querySelectorAll('[data-pending-bill]').forEach(b=>b.onclick=()=>{
@@ -1144,7 +1155,7 @@ function saveDraft(){
   :{discount:0,discountLabel:'',shipping:0,note:'',referral:'',voucher:null};
  const discount=0,shipping=Math.max(0,Number(meta.shipping)||0);
  const draft={
-  id:currentOrderId||'DRAFT-'+Date.now(),name,items,subtotal,discount,
+  id:currentOrderId||'DRAFT-'+Date.now(),name,orderType:window.jawaraOrderType||'Dine In',table:($('tableNo')?.value||'').trim(),orderNote:($('orderNote')?.value||'').trim(),items,subtotal,discount,
   discountLabel:meta.discountLabel||'',shipping,note:meta.note||'',
   referral:meta.referral||'',voucher:meta.voucher||null,
   total:Math.max(0,subtotal-discount+shipping),date:today(),
@@ -1165,7 +1176,7 @@ function printBill(){let items=draftItems(); let subtotal=baseTotal();window.sub
 function checkout(){let arr=Object.entries(cart);if(!arr.length)return alert('Pilih menu terlebih dahulu.');let sum=total(),method=$('pay').value,cash=Number($('cash').value||0);if(method==='Tunai'&&cash<sum)return alert('Uang diterima belum mencukupi.');
  let ingredientUsage=[];for(const [key,q] of arr){const m=menuForCartKey(key);(db.recipes?.[m?.name]||[]).forEach(r=>{const ing=db.ingredients.find(x=>x.name.toLowerCase()===r.ingredient.toLowerCase());if(ing&&ing.trackStock){const factor=unitFactor(r.unit,ing.unit);if(!factor)return;ingredientUsage.push({ingredient:ing.name,qty:Number(r.qty||0)*q*factor});}})}
  const usageTotals={};ingredientUsage.forEach(x=>usageTotals[x.ingredient]=(usageTotals[x.ingredient]||0)+x.qty);for(const [name,qty] of Object.entries(usageTotals)){const ing=db.ingredients.find(x=>x.name===name);if(ing&&Number(ing.stock||0)+1e-9<qty)return alert('Stok bahan tidak mencukupi: '+name+'. Dibutuhkan '+fmtQty(qty)+' '+ing.unit+', tersedia '+fmtQty(ing.stock)+'. Transaksi belum disimpan.');}
- let s={id:'TS-'+Date.now(),createdAt:new Date().toISOString(),date:today(),time:new Date().toLocaleTimeString('id-ID'),cashier:db.staff.name||'Bar',shift:(db.staff.shift||'')+(db.staff.hours?' ('+db.staff.hours+')':''),items:arr.map(([key,q])=>{let m=menuForCartKey(key),p=cartParts(key);return{name:displayMenuName(m)+(p.variant?' ('+p.variant+')':''),baseName:m.name,variant:p.variant,cartKey:key,category:m.category,price:m.price,hpp:Math.round(Number(m.price||0)*0.35),hppPercent:35,qty:q,subtotal:m.price*q}}),total:sum,subtotal:sum,discount:0,shipping:Number(orderMeta.shipping||0),note:orderMeta.note||'',referral:orderMeta.referral||'',branchName:db.branchName||'Megamendung',method,cash:method==='Tunai'?cash:sum,change:method==='Tunai'?cash-sum:0};db.sales.push(s);s.ingredientUsage=Object.entries(usageTotals).map(([ingredient,qty])=>({ingredient,qty}));s.items.forEach(i=>{let m=db.menu.find(x=>x.name===(i.baseName||i.name));if(m)m.stock=Math.max(0,Number(m.stock||0)-i.qty)});Object.entries(usageTotals).forEach(([name,qty])=>{const ing=db.ingredients.find(x=>x.name===name);if(ing)ing.stock=Math.max(0,Number(ing.stock||0)-qty)});if(currentOrderId)db.pending=db.pending.filter(o=>o.id!==currentOrderId);currentOrderId=null;save();cart={};$('cash').value='';renderCart();renderPending();alert('Pembayaran berhasil. Transaksi tersimpan.');receipt(s);menuRender();renderProducts();profitReport()}
+ let s={id:'TS-'+Date.now(),createdAt:new Date().toISOString(),date:today(),time:new Date().toLocaleTimeString('id-ID'),cashier:db.staff.name||'Bar',shift:(db.staff.shift||'')+(db.staff.hours?' ('+db.staff.hours+')':''),orderType:window.jawaraOrderType||'Dine In',table:($('tableNo')?.value||'').trim(),orderNote:($('orderNote')?.value||'').trim(),items:arr.map(([key,q])=>{let m=menuForCartKey(key),p=cartParts(key);return{name:displayMenuName(m)+(p.variant?' ('+p.variant+')':''),baseName:m.name,variant:p.variant,cartKey:key,category:m.category,price:m.price,hpp:Math.round(Number(m.price||0)*0.35),hppPercent:35,qty:q,subtotal:m.price*q}}),total:sum,subtotal:sum,discount:0,shipping:Number(orderMeta.shipping||0),note:orderMeta.note||'',referral:orderMeta.referral||'',branchName:db.branchName||'Megamendung',method,cash:method==='Tunai'?cash:sum,change:method==='Tunai'?cash-sum:0};db.sales.push(s);s.ingredientUsage=Object.entries(usageTotals).map(([ingredient,qty])=>({ingredient,qty}));s.items.forEach(i=>{let m=db.menu.find(x=>x.name===(i.baseName||i.name));if(m)m.stock=Math.max(0,Number(m.stock||0)-i.qty)});Object.entries(usageTotals).forEach(([name,qty])=>{const ing=db.ingredients.find(x=>x.name===name);if(ing)ing.stock=Math.max(0,Number(ing.stock||0)-qty)});if(currentOrderId)db.pending=db.pending.filter(o=>o.id!==currentOrderId);currentOrderId=null;save();cart={};$('cash').value='';renderCart();renderPending();alert('Pembayaran berhasil. Transaksi tersimpan.');receipt(s);menuRender();renderProducts();profitReport();if($('tableNo'))$('tableNo').value='';if($('orderNote'))$('orderNote').value='';window.jawaraOrderType='Dine In';}
 // Berbagi laporan tidak mengubah data sehingga tidak perlu PIN admin.
 function authorizeReportShare(){return true;}
 function openWhatsAppShare(text){window.location.assign('https://wa.me/?text='+encodeURIComponent(String(text||'')));}
@@ -1553,20 +1564,22 @@ renderEmployees();renderLoginChoices();staffRender();if(db&&db.staff&&db.staff.n
   wrappedDeleteSale.__mokatClosingWrapped=true;window.deleteSale=wrappedDeleteSale;
  }
  const normShift=v=>String(v||'').toLowerCase().includes('shift 2')?'Shift 2':(String(v||'').toLowerCase().includes('shift 1')?'Shift 1':'');
+ const isoDay=v=>{const x=String(v||'').trim();if(/^\d{4}-\d{2}-\d{2}/.test(x))return x.slice(0,10);const m=x.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);return m?m[3]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0'):x;};
  const getData=()=>{
   const date=byId('closingDate').value||dateNow(), selected=byId('closingShift').value;
   const shifts=selected==='ALL'?['Shift 1','Shift 2']:[selected];
-  const sales=(db.sales||[]).filter(s=>s.date===date&&shifts.includes(normShift(s.shift)));
-  const expenses=(db.expenses||[]).filter(e=>e.date===date&&(selected==='ALL'||!e.shift||shifts.includes(normShift(e.shift))));
-  const moves=db.cashMovements.filter(x=>x.date===date&&(selected==='ALL'||!x.shift||shifts.includes(normShift(x.shift))));
+  const matchesShift=x=>selected==='ALL'||!x||!String(x).trim()||shifts.includes(normShift(x));
+  const sales=(db.sales||[]).filter(s=>isoDay(s.date)===date&&matchesShift(s.shift));
+  const expenses=(db.expenses||[]).filter(e=>isoDay(e.date)===date&&matchesShift(e.shift));
+  const moves=(db.cashMovements||[]).filter(x=>isoDay(x.date)===date&&matchesShift(x.shift));
   const methods={};sales.forEach(s=>{const k=s.method||'Tidak diketahui';if(!methods[k])methods[k]={count:0,total:0};methods[k].count++;methods[k].total+=Number(s.total||0)});
   const cashSales=sales.filter(s=>s.method==='Tunai').reduce((a,s)=>a+Number(s.total||0),0);
   const expenseCash=expenses.filter(e=>(e.method||'Tunai')==='Tunai').reduce((a,e)=>a+Number(e.total||0),0);
   const manualIn=moves.filter(x=>x.type==='IN').reduce((a,x)=>a+Number(x.amount||0),0);
   const manualOut=moves.filter(x=>x.type==='OUT').reduce((a,x)=>a+Number(x.amount||0),0);
-  const refunds=(db.refunds||db.returns||[]).filter(x=>x.date===date&&(selected==='ALL'||!x.shift||shifts.includes(normShift(x.shift))));
+  const refunds=(db.refunds||db.returns||[]).filter(x=>isoDay(x.date)===date&&matchesShift(x.shift));
   const refundSales=sales.filter(s=>s.status==='refund'||s.status==='refunded'||s.type==='refund');
-  const cancelled=(db.cancellations||db.cancelledSales||[]).filter(x=>x.date===date&&(selected==='ALL'||!x.shift||shifts.includes(normShift(x.shift))));
+  const cancelled=(db.cancellations||db.cancelledSales||[]).filter(x=>isoDay(x.date)===date&&matchesShift(x.shift));
   const cancelledSales=sales.filter(s=>s.status==='cancelled'||s.status==='canceled'||s.status==='batal');
   const refundTotal=refunds.reduce((a,x)=>a+Number(x.total||x.amount||0),0)+refundSales.reduce((a,x)=>a+Number(x.total||0),0);
   return {date,selected,shifts,sales,expenses,moves,methods,cashSales,expenseCash,manualIn,manualOut,refundCount:refunds.length+refundSales.length,refundTotal,cancelCount:cancelled.length+cancelledSales.length,cashIn:cashSales+manualIn,cashOut:expenseCash+manualOut,cashBalance:cashSales+manualIn-expenseCash-manualOut,total:sales.reduce((a,s)=>a+Number(s.total||0),0)};
@@ -2619,7 +2632,7 @@ const navStock=document.querySelector('nav [data-tab="stock"]');navStock?.addEve
  function config(){try{const saved=JSON.parse(nativeGet.call(localStorage,CFG)||'{}')||{};const defaults={endpoint:'',token:'Jawara123'};const merged={endpoint:saved.endpoint||defaults.endpoint,token:saved.token||defaults.token};if(!saved.endpoint||!saved.token)localStorage.setItem(CFG,JSON.stringify(merged));return merged;}catch(e){return {endpoint:'',token:'Jawara123'};}}
  function saveConfig(){const c={endpoint:$('cloudEndpoint').value.trim(),token:$('cloudToken').value.trim()};localStorage.setItem(CFG,JSON.stringify(c));$('cloudBackupStatus').textContent='Pengaturan tersimpan pada tablet ini.';}
  function init(){if(!$('cloudEndpoint'))return;const c=config();$('cloudEndpoint').value=c.endpoint||'';$('cloudToken').value=c.token||'';$('cloudBranchId').value=branchId();$('cloudBranchName').value=branchName();$('ownerTo').value=today();$('ownerFrom').value=today();}
- function validConfig(){const c=config();if(!c.endpoint||!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(c.endpoint)){alert('Masukkan URL Web App Google Apps Script yang benar.');return null;}if(!c.token){alert('Masukkan token akses dari Code.gs.');return null;}return c;}
+ function validConfig(showAlert=false){const c=config();if(!c.endpoint||!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(?:[?#].*)?$/.test(c.endpoint)){if(showAlert)alert('URL Web App belum diatur atau formatnya tidak benar. Penggunaan POS tetap dapat dilanjutkan.');return null;}if(!c.token){if(showAlert)alert('Token akses Google Apps Script belum diatur. Penggunaan POS tetap dapat dilanjutkan.');return null;}return c;}
  function setCloudStatus(message){if($('cloudBackupStatus'))$('cloudBackupStatus').textContent=message;if($('jawaraQuickBackupStatus'))$('jawaraQuickBackupStatus').textContent=message;}
  function backup(){saveConfig();const c=validConfig();if(!c){setCloudStatus('Backup belum dikonfigurasi. Minta Admin mengatur URL dan token Google Drive satu kali di Pengaturan.');return;}if(typeof db==='undefined'||!db){setCloudStatus('Data POS belum siap. Muat ulang aplikasi lalu coba kembali.');return;}const cloudData={...(typeof db!=='undefined'?db:{})};delete cloudData.backupPin;cloudData._jawaraCloudConfig={endpoint:c.endpoint,token:c.token};const payload={token:c.token,branchId:branchId(),branchName:branchName(),data:cloudData};setCloudStatus('Mengirim backup ke Google Drive...');const btn=$('jawaraQuickBackupBtn');if(btn)btn.disabled=true;fetch(c.endpoint,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}).then(()=>{setCloudStatus('Permintaan backup berhasil dikirim ke Google Drive. Verifikasi melalui Dashboard Owner setelah beberapa saat.');}).catch(e=>{setCloudStatus('Gagal mengirim: '+e.message);}).finally(()=>{if(btn)btn.disabled=false;});}
  function restoreFromDrive(){
@@ -3511,8 +3524,9 @@ jawaraPlayQrSound=function(){var p=jawaraQrPrefs();if(!p.enabled)return;var t=p.
   const from=$('rfrom')?.value||new Date().toLocaleDateString('en-CA');
   const to=$('rto')?.value||from;
   if(from>to)throw new Error('Tanggal awal tidak boleh melewati tanggal akhir.');
-  const sales=(db.sales||[]).filter(x=>String(x.date||'')>=from&&String(x.date||'')<=to);
-  const expenses=(db.expenses||[]).filter(x=>String(x.date||'')>=from&&String(x.date||'')<=to);
+  const day=v=>{const x=String(v||'').trim();if(/^\d{4}-\d{2}-\d{2}/.test(x))return x.slice(0,10);const m=x.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);return m?m[3]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0'):x;};
+  const sales=(db.sales||[]).filter(x=>day(x.date)>=from&&day(x.date)<=to);
+  const expenses=(db.expenses||[]).filter(x=>day(x.date)>=from&&day(x.date)<=to);
   const movements=(db.cashMovements||[]);
   const cashSales=sales.filter(x=>(x.method||'')==='Tunai').reduce((a,x)=>a+Number(x.total||0),0);
   const cashExpense=expenses.filter(x=>(x.method||'Tunai')==='Tunai').reduce((a,x)=>a+Number(x.total||0),0);
@@ -3553,12 +3567,13 @@ jawaraPlayQrSound=function(){var p=jawaraQrPrefs();if(!p.enabled)return;var t=p.
  async function pdf(){
   const d=data();
   const holder=document.createElement('div');holder.id='jawaraPdfRenderHost';
-  holder.style.cssText='position:absolute;left:0;top:0;width:190mm;z-index:2147483000;background:#fff;color:#111;display:block;visibility:visible;opacity:1;pointer-events:none;';
+  holder.style.cssText='position:fixed;left:0;top:0;width:190mm;max-width:190mm;z-index:2147483000;background:#fff;color:#111;display:block;visibility:visible;opacity:1;pointer-events:none;transform:none;';
   holder.innerHTML=`<style>#jawaraPdfRenderHost *{box-sizing:border-box;color:#111!important}#jawaraPdfRenderHost .paper{font-family:Arial,sans-serif;padding:8mm;font-size:9px;line-height:1.35;background:#fff}#jawaraPdfRenderHost header{display:flex;gap:10px;align-items:center;border-bottom:2px solid #222;padding-bottom:8px;margin-bottom:10px}#jawaraPdfRenderHost header img{width:48px;height:48px;object-fit:contain}#jawaraPdfRenderHost h1{font-size:15px;margin:0 0 4px}#jawaraPdfRenderHost h2{font-size:11px;margin:12px 0 5px;background:#eee;padding:5px}#jawaraPdfRenderHost p{margin:3px 0}#jawaraPdfRenderHost .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0}#jawaraPdfRenderHost .cards div{border:1px solid #888;padding:7px}#jawaraPdfRenderHost .cards strong{display:block;font-size:11px;margin-top:4px}#jawaraPdfRenderHost table{width:100%;border-collapse:collapse;margin:5px 0 10px;page-break-inside:auto}#jawaraPdfRenderHost tr{page-break-inside:avoid}#jawaraPdfRenderHost th,#jawaraPdfRenderHost td{border:1px solid #888;padding:4px;text-align:left}#jawaraPdfRenderHost th{background:#eee}#jawaraPdfRenderHost .n{text-align:right;white-space:nowrap}#jawaraPdfRenderHost .foot{margin-top:12px;text-align:center}</style>`+reportHtml(d);
   document.body.appendChild(holder);
   try{
    if(typeof window.html2pdf!=='function')throw new Error('Library PDF belum tersedia');
    const opt={margin:7,filename:`Laporan-JAWARA-${d.from}-${d.to}.pdf`,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}};
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    await window.html2pdf().set(opt).from(holder).save();
   }catch(err){
    // Fallback tetap menampilkan seluruh laporan agar pengguna dapat memilih Save as PDF dari dialog cetak.
@@ -3567,14 +3582,24 @@ jawaraPlayQrSound=function(){var p=jawaraQrPrefs();if(!p.enabled)return;var t=p.
    w.document.open();w.document.write('<!doctype html><html><head><title>Laporan JAWARA</title><style>@page{size:A4;margin:10mm}body{font:10px Arial;color:#111}'+holder.querySelector('style').textContent+'</style></head><body>'+reportHtml(d)+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),500);
   }finally{holder.remove();}
  }
- document.addEventListener('DOMContentLoaded',()=>{
-  $('jawaraDownloadReport')?.addEventListener('click',()=>{try{csv()}catch(e){alert('Download laporan gagal: '+e.message)}});
-  $('jawaraDownloadPDF')?.addEventListener('click',()=>{pdf().catch(e=>alert('Download PDF gagal: '+e.message))});
+ document.addEventListener('click',e=>{
+  const reportBtn=e.target.closest('#jawaraDownloadReport'),pdfBtn=e.target.closest('#jawaraDownloadPDF');
+  if(reportBtn){e.preventDefault();try{csv()}catch(err){alert('Download laporan gagal: '+err.message)}}
+  if(pdfBtn){e.preventDefault();pdf().catch(err=>alert('Download PDF gagal: '+err.message))}
  });
- if(document.readyState!=='loading'){
-  $('jawaraDownloadReport')?.addEventListener('click',()=>{try{csv()}catch(e){alert('Download laporan gagal: '+e.message)}});
-  $('jawaraDownloadPDF')?.addEventListener('click',()=>{pdf().catch(e=>alert('Download PDF gagal: '+e.message))});
+})();
+</script>
+<script id="jawara-order-type-fix-v2">
+(function(){
+ const $=id=>document.getElementById(id);
+ function apply(type){window.jawaraOrderType=type==='Take Away'?'Take Away':'Dine In';
+  const dine=$('btnDineIn'),away=$('btnTakeAway');
+  if(dine){dine.classList.toggle('active',window.jawaraOrderType==='Dine In');dine.style.background=window.jawaraOrderType==='Dine In'?'#f4bd43':'';dine.style.color='#5b171d';}
+  if(away){away.classList.toggle('active',window.jawaraOrderType==='Take Away');away.style.background=window.jawaraOrderType==='Take Away'?'#f4bd43':'';away.style.color='#5b171d';}
+  const table=$('tableNo');if(table){table.disabled=window.jawaraOrderType==='Take Away';if(table.disabled)table.value='';table.placeholder=window.jawaraOrderType==='Take Away'?'No. Meja (Take Away)':'No. Meja';}
  }
+ function bind(){const a=$('btnDineIn'),b=$('btnTakeAway');if(a)a.addEventListener('click',e=>{e.preventDefault();apply('Dine In');});if(b)b.addEventListener('click',e=>{e.preventDefault();apply('Take Away');});apply(window.jawaraOrderType||'Dine In');}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
 })();
 </script>
 </body></html>
