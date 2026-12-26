@@ -378,7 +378,8 @@ body>header .brand{
 <div class="panel" id="mokatClosingPanel" style="margin-top:14px;border:1px solid #d6a900">
  <div class="row"><h2>Penutupan Penjualan (Closing Shift)</h2><span class="spacer"></span><b id="closingStateBadge">Belum closing</b></div>
  <div class="formgrid">
-  <label>Tanggal closing<input type="date" id="closingDate"></label>
+  <label>Dari tanggal<input type="date" id="closingDate"></label>
+  <label>Sampai tanggal<input type="date" id="closingToDate"></label>
   <label>Shift laporan<select id="closingShift"><option value="Shift 1">Shift 1</option><option value="Shift 2">Shift 2</option><option value="ALL">Gabungan Shift 1 + Shift 2</option></select></label>
  </div>
  <div class="kpis" style="margin-top:12px">
@@ -407,7 +408,7 @@ body>header .brand{
  </div>
  <div class="row" style="margin-top:8px"><button type="button" class="secondary" id="clAddCash">Simpan kas masuk / keluar</button><span id="clCashStatus" class="muted"></span></div>
  <div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap">
-  <button type="button" class="primary" id="clDoClose">Simpan Closing</button>
+  <button type="button" class="primary" id="clDoClose" style="font-size:16px;padding:14px 20px">TUTUP CLOSING / TUTUP KASIR</button>
   <button type="button" class="secondary" id="clPrint">Cetak 58 mm</button>
   <button type="button" class="secondary" id="clWhatsApp">Kirim WhatsApp</button>
  </div>
@@ -1566,29 +1567,29 @@ renderEmployees();renderLoginChoices();staffRender();if(db&&db.staff&&db.staff.n
  const normShift=v=>String(v||'').toLowerCase().includes('shift 2')?'Shift 2':(String(v||'').toLowerCase().includes('shift 1')?'Shift 1':'');
  const isoDay=v=>{const x=String(v||'').trim();if(/^\d{4}-\d{2}-\d{2}/.test(x))return x.slice(0,10);const m=x.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);return m?m[3]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0'):x;};
  const getData=()=>{
-  const date=byId('closingDate').value||dateNow(), selected=byId('closingShift').value;
+  const from=byId('closingDate').value||dateNow(), to=byId('closingToDate')?.value||from, date=from, selected=byId('closingShift').value;
   const shifts=selected==='ALL'?['Shift 1','Shift 2']:[selected];
   const matchesShift=x=>selected==='ALL'||!x||!String(x).trim()||shifts.includes(normShift(x));
-  const sales=(db.sales||[]).filter(s=>isoDay(s.date)===date&&matchesShift(s.shift));
-  const expenses=(db.expenses||[]).filter(e=>isoDay(e.date)===date&&matchesShift(e.shift));
-  const moves=(db.cashMovements||[]).filter(x=>isoDay(x.date)===date&&matchesShift(x.shift));
+  const sales=(db.sales||[]).filter(s=>isoDay(s.date)>=from&&isoDay(s.date)<=to&&matchesShift(s.shift));
+  const expenses=(db.expenses||[]).filter(e=>isoDay(e.date)>=from&&isoDay(e.date)<=to&&matchesShift(e.shift));
+  const moves=(db.cashMovements||[]).filter(x=>isoDay(x.date)>=from&&isoDay(x.date)<=to&&matchesShift(x.shift));
   const methods={};sales.forEach(s=>{const k=s.method||'Tidak diketahui';if(!methods[k])methods[k]={count:0,total:0};methods[k].count++;methods[k].total+=Number(s.total||0)});
   const cashSales=sales.filter(s=>s.method==='Tunai').reduce((a,s)=>a+Number(s.total||0),0);
   const expenseCash=expenses.filter(e=>(e.method||'Tunai')==='Tunai').reduce((a,e)=>a+Number(e.total||0),0);
   const manualIn=moves.filter(x=>x.type==='IN').reduce((a,x)=>a+Number(x.amount||0),0);
   const manualOut=moves.filter(x=>x.type==='OUT').reduce((a,x)=>a+Number(x.amount||0),0);
-  const refunds=(db.refunds||db.returns||[]).filter(x=>isoDay(x.date)===date&&matchesShift(x.shift));
+  const refunds=(db.refunds||db.returns||[]).filter(x=>isoDay(x.date)>=from&&isoDay(x.date)<=to&&matchesShift(x.shift));
   const refundSales=sales.filter(s=>s.status==='refund'||s.status==='refunded'||s.type==='refund');
-  const cancelled=(db.cancellations||db.cancelledSales||[]).filter(x=>isoDay(x.date)===date&&matchesShift(x.shift));
+  const cancelled=(db.cancellations||db.cancelledSales||[]).filter(x=>isoDay(x.date)>=from&&isoDay(x.date)<=to&&matchesShift(x.shift));
   const cancelledSales=sales.filter(s=>s.status==='cancelled'||s.status==='canceled'||s.status==='batal');
   const refundTotal=refunds.reduce((a,x)=>a+Number(x.total||x.amount||0),0)+refundSales.reduce((a,x)=>a+Number(x.total||0),0);
-  return {date,selected,shifts,sales,expenses,moves,methods,cashSales,expenseCash,manualIn,manualOut,refundCount:refunds.length+refundSales.length,refundTotal,cancelCount:cancelled.length+cancelledSales.length,cashIn:cashSales+manualIn,cashOut:expenseCash+manualOut,cashBalance:cashSales+manualIn-expenseCash-manualOut,total:sales.reduce((a,s)=>a+Number(s.total||0),0)};
+  return {date,from,to,selected,shifts,sales,expenses,moves,methods,cashSales,expenseCash,manualIn,manualOut,refundCount:refunds.length+refundSales.length,refundTotal,cancelCount:cancelled.length+cancelledSales.length,cashIn:cashSales+manualIn,cashOut:expenseCash+manualOut,cashBalance:cashSales+manualIn-expenseCash-manualOut,total:sales.reduce((a,s)=>a+Number(s.total||0),0)};
  };
  const reportText=d=>{
   const label=d.selected==='ALL'?'Gabungan Shift 1 + Shift 2':d.selected;
   const attendanceShifts=d.selected==='ALL'?['Shift 1','Shift 2']:[normShift(d.selected)];
-  const attendanceLines=attendanceReportLines(d.date,d.date,attendanceShifts);
-  const lines=[mokatBranchLabel(),'LAPORAN PENUTUPAN PENJUALAN','Tanggal: '+d.date,'Shift: '+label,'--------------------------------','PETUGAS / SHIFT',...attendanceLines,'--------------------------------','TOTAL PENJUALAN: '+fmt(d.total),'TOTAL RESI / STRUK: '+d.sales.length,'PENGEMBALIAN: '+d.refundCount+' transaksi / '+fmt(d.refundTotal),'BATAL: '+d.cancelCount+' transaksi','--------------------------------','RINCIAN METODE PEMBAYARAN'];
+  const attendanceLines=attendanceReportLines(d.from||d.date,d.to||d.date,attendanceShifts);
+  const lines=[mokatBranchLabel(),'LAPORAN PENUTUPAN PENJUALAN','Periode: '+(d.from||d.date)+' s.d. '+(d.to||d.date),'Shift: '+label,'--------------------------------','PETUGAS / SHIFT',...attendanceLines,'--------------------------------','TOTAL PENJUALAN: '+fmt(d.total),'TOTAL RESI / STRUK: '+d.sales.length,'PENGEMBALIAN: '+d.refundCount+' transaksi / '+fmt(d.refundTotal),'BATAL: '+d.cancelCount+' transaksi','--------------------------------','RINCIAN METODE PEMBAYARAN'];
   Object.entries(d.methods).forEach(([k,v])=>lines.push(k+' ('+v.count+' resi): '+fmt(v.total)));
   lines.push('TOTAL METODE: '+d.sales.length+' resi / '+fmt(d.total),'--------------------------------','RINCIAN PEMBATALAN');
   const cancelledRows=(db.cancellations||[]).filter(x=>x.date===d.date&&(d.selected==='ALL'||!x.shift||d.shifts.includes(normShift(x.shift))));
@@ -1599,7 +1600,7 @@ renderEmployees();renderLoginChoices();staffRender();if(db&&db.staff&&db.staff.n
  };
  const render=()=>{
   if(!byId('closingDate'))return;
-  const d=getData(),key=d.date+'|'+d.selected,closed=db.closings.find(x=>x.key===key);
+  const d=getData(),key=(d.from||d.date)+'|'+(d.to||d.date)+'|'+d.selected,closed=db.closings.find(x=>x.key===key)||db.closings.find(x=>x.key===d.date+'|'+d.selected);
   byId('clSales').textContent=fmt(d.total);byId('clReceipts').textContent=d.sales.length;
   byId('clRefund').textContent=d.refundCount+' / '+fmt(d.refundTotal);byId('clCancel').textContent=d.cancelCount;
   byId('clCashIn').textContent=fmt(d.cashIn);byId('clCashOut').textContent=fmt(d.cashOut);byId('clCashBalance').textContent=fmt(d.cashBalance);
@@ -1629,8 +1630,8 @@ renderEmployees();renderLoginChoices();staffRender();if(db&&db.staff&&db.staff.n
   w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Closing JAWARA POS</title><style>@page{size:58mm auto;margin:0}*{box-sizing:border-box}html,body{width:58mm!important;max-width:58mm!important;margin:0!important;padding:0!important}body{font:10px/1.28 monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:1mm 2mm 2mm!important} .brand-logo{display:block;width:13mm;height:12mm;object-fit:contain;margin:0 auto 1mm}button{display:none}@media print{html,body{width:58mm!important;max-width:58mm!important;margin:0!important;padding:0!important}}</style></head><body><img class="brand-logo" src="'+logo+'" alt="Logo JAWARA">'+text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'\n</body></html>');
   w.document.close();w.focus();setTimeout(()=>{w.print();},300);
  };
- byId('closingDate').value=dateNow();
- ['closingDate','closingShift'].forEach(id=>byId(id).addEventListener('change',render));
+ byId('closingDate').value=dateNow();if(byId('closingToDate'))byId('closingToDate').value=dateNow();
+ ['closingDate','closingToDate','closingShift'].forEach(id=>byId(id)?.addEventListener('change',render));
  byId('clAddRefund').addEventListener('click',()=>{
   const amount=Number(byId('clRefundAmount').value||0),receipt=byId('clRefundReceipt').value.trim(),note=byId('clRefundNote').value.trim();
   if(amount<=0){alert('Masukkan nominal pengembalian yang valid.');return;}
@@ -1646,8 +1647,8 @@ renderEmployees();renderLoginChoices();staffRender();if(db&&db.staff&&db.staff.n
   save();byId('clCashAmount').value='';byId('clCashNote').value='';byId('clCashStatus').textContent='Catatan kas tersimpan.';render();renderCashFund();
  });
  byId('clDoClose').addEventListener('click',()=>{
-  const d=render(),key=d.date+'|'+d.selected,existing=db.closings.findIndex(x=>x.key===key);
-  const record={key,date:d.date,shift:d.selected,closedAt:new Date().toISOString(),summary:reportText(d),total:d.total,receipts:d.sales.length};
+  const d=render(),key=(d.from||d.date)+'|'+(d.to||d.date)+'|'+d.selected,existing=db.closings.findIndex(x=>x.key===key);
+  const record={key,date:d.date,from:d.from||d.date,to:d.to||d.date,shift:d.selected,closedAt:new Date().toISOString(),summary:reportText(d),total:d.total,receipts:d.sales.length};
   if(existing>=0)db.closings[existing]=record;else db.closings.push(record);
   save();render();alert('Closing '+(d.selected==='ALL'?'gabungan':d.selected)+' berhasil disimpan.');
  });
@@ -2691,7 +2692,7 @@ const navStock=document.querySelector('nav [data-tab="stock"]');navStock?.addEve
  setTimeout(jawaraSyncChangedSales,15000);setInterval(jawaraSyncChangedSales,300000);
 
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountQuickBackup);else mountQuickBackup();
- setInterval(()=>{if(document.visibilityState==='visible'&&$('qrFetchOrders'))fetchQrOrders();},30000);
+ setInterval(()=>{if(localStorage.getItem('jawara_qr_enabled_v1')==='1'&&document.visibilityState==='visible'&&$('qrFetchOrders'))fetchQrOrders();},30000);
 
  function qrCall(action,extra,done){const c=config(),url=c.endpoint+'?action='+action+'&branchId='+encodeURIComponent(branchId())+'&token='+encodeURIComponent(c.token)+'&'+Object.entries(extra||{}).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');jsonp(url,done);}
  function qrCustomerSettings(){const promo=db.qrCustomerPromo||{},banner=db.qrCustomerBanner||{};return{promo:{enabled:!!promo.enabled,percent:Math.max(0,Math.min(100,Number(promo.percent)||0)),label:String(promo.label||'PROMO'),buyQtyEnabled:!!promo.buyQtyEnabled,buyQtyMin:Math.max(1,Math.floor(Number(promo.buyQtyMin)||3)),buyQtyPercent:Math.max(0,Math.min(100,Number(promo.buyQtyPercent)||0))},banner:{enabled:!!banner.enabled,title:String(banner.title||''),text:String(banner.text||''),photo:String(banner.photo||'')}};}
@@ -3427,12 +3428,12 @@ function backupPinReminder(){const panel=$('backupPinSettings');if(!panel||$('ja
  function accessButtons(){refreshAccess();backupPinReminder();}
 window.jawaraCanManage=allowed;window.authorize=()=>{if(allowed())return true;alert('Akses hanya untuk IT atau Manager. Masukkan PIN IT/Manager.');return false;};
 // Ensure restore never replaces the active login identity or account PIN vault.
-function restoreSalesOnly(incoming){if(!incoming||!Array.isArray(incoming.sales))throw new Error('Backup tidak memiliki data Sales yang valid.');const cfg=incoming._jawaraCloudConfig;if(cfg&&cfg.endpoint&&cfg.token){localStorage.setItem(CFGKEY,JSON.stringify({endpoint:String(cfg.endpoint),token:String(cfg.token)}));if($('cloudEndpoint'))$('cloudEndpoint').value=cfg.endpoint;if($('cloudToken'))$('cloudToken').value=cfg.token;}const live=current();live.sales=incoming.sales;live._hybridUpdatedAt=Date.now();localStorage.setItem(DBKEY,JSON.stringify(live));try{if(typeof db!=='undefined')db.sales=incoming.sales;}catch(_){}return live;}
+function restoreSalesOnly(incoming){if(!incoming||typeof incoming!=='object')throw new Error('Backup tidak valid.');if(!incoming.sales)incoming.sales={};let rows=Array.isArray(incoming.sales)?incoming.sales:(typeof incoming.sales==='object'?Object.entries(incoming.sales).flatMap(([date,v])=>Array.isArray(v)?v.map(x=>({...x,date:x.date||date})):v&&typeof v==='object'?[{...v,date:v.date||date}]:[]):[]);const live=current();if(rows.length||Array.isArray(incoming.sales))live.sales=rows;else if(!Array.isArray(live.sales))live.sales=[];const cfg=incoming._jawaraCloudConfig;if(cfg&&cfg.endpoint){localStorage.setItem(CFGKEY,JSON.stringify({endpoint:String(cfg.endpoint),token:String(cfg.token||'')}));if($('cloudEndpoint'))$('cloudEndpoint').value=cfg.endpoint;if($('cloudToken'))$('cloudToken').value=cfg.token||'';}live._hybridUpdatedAt=Date.now();const encoded=JSON.stringify(live);localStorage.setItem(DBKEY,encoded);try{if(typeof db!=='undefined')Object.assign(db,live);}catch(_){}return live;}
 // Local JSON restore: replace data but preserve currently logged-in account.
 const restoreInput=$('restore');if(restoreInput)restoreInput.addEventListener('change',e=>{
  const file=e.target.files?.[0];if(!file)return;e.stopImmediatePropagation();e.preventDefault();
  if(!allowed()&&!pinPrompt()){e.target.value='';return;}
- const reader=new FileReader();reader.onload=()=>{try{const x=JSON.parse(reader.result);if(!Array.isArray(x.sales))throw new Error('File tidak memiliki data Sales yang valid.');const cfg=x._jawaraCloudConfig;if(cfg&&cfg.endpoint&&cfg.token){localStorage.setItem(CFGKEY,JSON.stringify(cfg));if($('cloudEndpoint'))$('cloudEndpoint').value=cfg.endpoint;if($('cloudToken'))$('cloudToken').value=cfg.token;}restoreSalesOnly(x);if(typeof report==='function')report();if(typeof expenses==='function')expenses();if(typeof renderCashFund==='function')renderCashFund();alert('Restore selesai: hanya Sales dan URL/token Web App yang dipulihkan. Menu, foto, PIN, dan pengaturan lokal tetap aman.');}catch(err){alert('Restore gagal: '+err.message);}finally{e.target.value='';}};reader.readAsText(file);
+ const reader=new FileReader();reader.onload=()=>{try{const x=JSON.parse(reader.result);if(!x.sales)x.sales={};if(!Array.isArray(x.sales)&&typeof x.sales==='object')x.sales=Object.entries(x.sales).flatMap(([date,v])=>Array.isArray(v)?v.map(z=>({...z,date:z.date||date})):v&&typeof v==='object'?[{...v,date:v.date||date}]:[]);if(!Array.isArray(x.sales))x.sales=[];const cfg=x._jawaraCloudConfig;if(cfg&&cfg.endpoint&&cfg.token){localStorage.setItem(CFGKEY,JSON.stringify(cfg));if($('cloudEndpoint'))$('cloudEndpoint').value=cfg.endpoint;if($('cloudToken'))$('cloudToken').value=cfg.token;}restoreSalesOnly(x);if(typeof report==='function')report();if(typeof expenses==='function')expenses();if(typeof renderCashFund==='function')renderCashFund();alert('Restore selesai: hanya Sales dan URL/token Web App yang dipulihkan. Menu, foto, PIN, dan pengaturan lokal tetap aman.');}catch(err){alert('Restore gagal: '+err.message);}finally{e.target.value='';}};reader.readAsText(file);
 },true);
 // Cloud backup uses one global branch snapshot. Push automatically after local writes while online.
 function cloudConfig(){try{return JSON.parse(localStorage.getItem(CFGKEY)||'{}')||{};}catch(_){return {};}}
@@ -3459,7 +3460,7 @@ function cloudPull(){const c=cloudConfig();if(!navigator.onLine||!c.endpoint||!c
 try{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(this===localStorage&&k===DBKEY){try{const x=JSON.parse(v);x._hybridUpdatedAt=Date.now();v=JSON.stringify(x);}catch(_){}}const result=original.call(this,k,v);if(this===localStorage&&k===DBKEY)queuePush();return result;};}catch(_){}
 // Manual cloud backup/restore buttons are IT/Manager only; backup is global for all accounts.
 $('cloudBackupNow')?.addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault();if(!allowed()&&!pinPrompt())return;cloudPush();},true);
-$('cloudRestoreNow')?.addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault();if(!allowed()&&!pinPrompt())return;const c=cloudConfig();if(!c.endpoint||!c.token){alert('URL Apps Script dan token belum diatur.');return;}if(!confirm('Pulihkan snapshot global terbaru dari Google Drive? Data lokal akan diganti, akun aktif tetap dipertahankan.'))return;const cb='jawaraRestore_'+Date.now(),sc=document.createElement('script'),url=c.endpoint+'?action=restoreLatest&token='+encodeURIComponent(c.token)+'&branchId=jawara-global&callback='+cb;const timer=setTimeout(clean,20000);function clean(){clearTimeout(timer);delete window[cb];sc.remove();}window[cb]=res=>{clean();try{const remote=res?.backup?.data||res?.data?.data||res?.payload?.data||res?.data;if(!res?.ok||!remote?.menu||!remote?.sales)throw new Error(res?.message||'Snapshot global tidak ditemukan.');restoreSalesOnly(remote);alert('Restore Drive selesai: hanya data Sales yang dipulihkan. Menu, foto, PIN, dan pengaturan lokal tidak berubah. URL/token Web App tetap memakai konfigurasi perangkat ini.');if(typeof report==='function')report();if(typeof expenses==='function')expenses();if(typeof renderCashFund==='function')renderCashFund();}catch(err){alert('Restore Drive gagal: '+err.message);}};sc.onerror=()=>{clean();alert('Tidak dapat membaca Google Drive. Periksa URL, token, dan deployment Apps Script.');};sc.src=url;document.head.appendChild(sc);},true);
+$('cloudRestoreNow')?.addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault();if(!allowed()&&!pinPrompt())return;const c=cloudConfig();if(!c.endpoint||!c.token){alert('URL Apps Script dan token belum diatur.');return;}if(!confirm('Pulihkan snapshot global terbaru dari Google Drive? Data lokal akan diganti, akun aktif tetap dipertahankan.'))return;const cb='jawaraRestore_'+Date.now(),sc=document.createElement('script'),url=c.endpoint+'?action=restoreLatest&token='+encodeURIComponent(c.token)+'&branchId=jawara-global&callback='+cb;const timer=setTimeout(clean,20000);function clean(){clearTimeout(timer);delete window[cb];sc.remove();}window[cb]=res=>{clean();try{const remote=res?.backup?.data||res?.data?.data||res?.payload?.data||res?.data;if(!res?.ok||!remote)throw new Error(/token|unauthori[sz]ed|forbidden/i.test(String(res?.message||res?.error||''))?'Token Salah: token tidak cocok dengan Apps Script.':(res?.message||'Snapshot global tidak ditemukan.'));restoreSalesOnly(remote);alert('Restore Drive selesai: hanya data Sales yang dipulihkan. Menu, foto, PIN, dan pengaturan lokal tidak berubah. URL/token Web App tetap memakai konfigurasi perangkat ini.');if(typeof report==='function')report();if(typeof expenses==='function')expenses();if(typeof renderCashFund==='function')renderCashFund();}catch(err){alert('Restore Drive gagal: '+err.message);}};sc.onerror=()=>{clean();alert('Tidak dapat membaca Google Drive. Periksa URL, token, dan deployment Apps Script.');};sc.src=url;document.head.appendChild(sc);},true);
 // Do not let restore from Drive replace the active identity: patch after legacy callback has run.
 // Pull updates for IT/Manager dashboards and shared data, with account identity preserved.
 window.addEventListener('online',queuePush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudPull();});
@@ -3732,6 +3733,145 @@ jawaraPlayQrSound=function(){var p=jawaraQrPrefs();if(!p.enabled)return;var t=p.
  // Existing Hybrid cloud queue handles automatic backup after local writes.
  // Remove any standalone legacy greeting text from dynamically rendered buttons/messages.
  document.querySelectorAll('button,p,small,span').forEach(el=>{if(el.childElementCount===0&&/\bbeb\b/i.test(el.textContent))el.textContent=el.textContent.replace(/\bbeb\b/ig,'')});
+})();
+</script>
+
+<script id="jawara-emergency-stability-v3">
+(function(){
+'use strict';
+const DB='jawara_pos_v1', CFG='jawara_cloud_drive_config_v1';
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString('en-CA');
+const money=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+const safe=(v)=>v&&typeof v==='object'?v:{};
+function readDB(){try{return safe(JSON.parse(localStorage.getItem(DB)||'{}'))}catch(_){return {}}}
+function salesArray(v){
+ if(Array.isArray(v))return v.filter(x=>x&&typeof x==='object');
+ if(v&&typeof v==='object')return Object.entries(v).flatMap(([date,items])=>Array.isArray(items)?items.map(x=>({...x,date:x.date||date})):items&&typeof items==='object'?[{...items,date:items.date||date}]:[]);
+ return [];
+}
+function day(v){const x=String(v||'').trim();if(/^\d{4}-\d{2}-\d{2}/.test(x))return x.slice(0,10);const m=x.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);return m?`${m[3]}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`:''}
+function refresh(){try{if(typeof menuInit==='function')menuInit();if(typeof renderCats==='function')renderCats();if(typeof renderProducts==='function')renderProducts();if(typeof menuRender==='function')menuRender();if(typeof report==='function')report();if(typeof expenses==='function')expenses();if(typeof renderCashFund==='function')renderCashFund();if(typeof renderDailyReport==='function')renderDailyReport()}catch(e){console.warn('Refresh POS:',e)}}
+
+// A. HARD DISABLE QR: no poll, no toast, no QR pending order, and no QR controls.
+try{localStorage.setItem('jawara_qr_enabled_v1','0');localStorage.setItem('jawara_qr_sound_v2',JSON.stringify({enabled:false}));}catch(_){}
+function purgeQr(){
+ try{
+  const d=readDB();const pending=Array.isArray(d.pending)?d.pending:[];
+  d.pending=pending.filter(x=>!(String(x?.id||'').startsWith('QR-')||x?.qrOrderId||String(x?.shift||'').toUpperCase()==='QR'));
+  localStorage.setItem(DB,JSON.stringify(d));
+  if(typeof db!=='undefined'&&db){db.pending=d.pending;}
+  ['jawara_qr_seen_events_v1','jawara_qr_served_v2','jawara_qr_seen_orders_v1','jawara_qr_queue_v1','jawara_qr_orders_v1'].forEach(k=>localStorage.removeItem(k));
+ }catch(e){console.warn('Pembersihan QR lokal:',e)}
+ ['jawaraQrNewOrderToast','jawaraQrEventToast','jawaraQrSoundSettings','jawaraQrCustomerPromoSettings'].forEach(id=>$(id)?.remove());
+ document.querySelectorAll('#qrPublishMenu,#qrFetchOrders,#qrPrintTables,[href*="qr.html"],[href*="qrOrder"],[href*="qrBill"]').forEach(el=>el.remove());
+ const panel=$('mokatCloudBackupPanel');if(panel){panel.querySelectorAll('button').forEach(b=>{if(/qr/i.test((b.id||'')+' '+b.textContent))b.remove()});panel.querySelectorAll('small').forEach(el=>{if(/menu qr|pesanan pelanggan masuk/i.test(el.textContent))el.remove()})}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',purgeQr);else purgeQr();
+setInterval(purgeQr,2500);
+window.jawaraQrNotify=function(){};window.jawaraQrNotifyEvents=function(){};window.jawaraPlayQrSound=function(){};
+
+// B. Safe local restore: validate and normalize before writing; never erase live data on failure.
+const restore=$('restore');
+if(restore)restore.addEventListener('change',function(e){
+ const f=e.target.files&&e.target.files[0];if(!f)return;e.preventDefault();e.stopImmediatePropagation();
+ if(typeof authorizeBackup==='function'&&!authorizeBackup()){e.target.value='';return}
+ const reader=new FileReader();reader.onload=()=>{
+  try{
+   const incoming=JSON.parse(String(reader.result||''));if(!incoming||typeof incoming!=='object')throw new Error('Isi file backup tidak valid.');
+   if(!incoming.sales)incoming.sales={};const restoredSales=salesArray(incoming.sales);
+   const local=readDB();const oldSales=salesArray(local.sales);if(!Array.isArray(local.menu))local.menu=[];if(!Array.isArray(local.expenses))local.expenses=[];
+   // Restore Sales only. Keep current non-empty menu, photos, PINs and settings.
+   local.sales=restoredSales.length?restoredSales:oldSales;
+   if(!local.menu.length&&Array.isArray(incoming.menu)&&incoming.menu.length){local.menu=incoming.menu;local.categories=incoming.categories||local.categories}
+   if(incoming._jawaraCloudConfig?.endpoint){localStorage.setItem(CFG,JSON.stringify({endpoint:String(incoming._jawaraCloudConfig.endpoint),token:String(incoming._jawaraCloudConfig.token||'')}));if($('cloudEndpoint'))$('cloudEndpoint').value=incoming._jawaraCloudConfig.endpoint;if($('cloudToken'))$('cloudToken').value=incoming._jawaraCloudConfig.token||''}
+   local.pending=(local.pending||[]).filter(x=>!String(x?.id||'').startsWith('QR-')&&!x?.qrOrderId);
+   const serialized=JSON.stringify(local);if(!serialized||serialized.length<2)throw new Error('Data hasil restore kosong.');
+   localStorage.setItem(DB,serialized);if(typeof db!=='undefined'&&db){Object.keys(db).forEach(k=>{if(!(k in local))delete db[k]});Object.assign(db,local)}
+   refresh();alert(restoredSales.length?'Restore Lokal berhasil. Sales dipulihkan; Menu yang sudah ada, foto, PIN, dan pengaturan tetap aman.':'Backup tidak memiliki Sales. Data Sales lama tetap dipertahankan; tidak ada data yang dihapus.');
+  }catch(err){alert('Restore gagal: '+err.message+'. Data POS yang sudah ada tetap dipertahankan.')}
+  finally{e.target.value=''}
+ };reader.onerror=()=>{alert('File backup tidak dapat dibaca. Data lama tetap aman.');e.target.value=''};reader.readAsText(f);
+},true);
+
+// C. Cloud restore with JSONP (same restoreLatest contract already used by this Hybrid build).
+const cloudRestore=$('cloudRestoreNow');
+if(cloudRestore)cloudRestore.addEventListener('click',function(e){
+ e.preventDefault();e.stopImmediatePropagation();if(typeof authorizeBackup==='function'&&!authorizeBackup())return;
+ let c={};try{c=JSON.parse(localStorage.getItem(CFG)||'{}')||{}}catch(_){}
+ c.endpoint=String($('cloudEndpoint')?.value||c.endpoint||'').trim();c.token=String($('cloudToken')?.value||c.token||'').trim();
+ if(!c.token){alert('Token Salah: token Web App kosong. Masukkan token yang benar.');return}
+ if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(?:[?#].*)?$/.test(c.endpoint)){alert('URL Web App tidak valid. Gunakan URL deployment Google Apps Script yang berakhiran /exec.');return}
+ try{localStorage.setItem(CFG,JSON.stringify(c))}catch(_){}
+ if(!confirm('Pulihkan Sales dari Google Drive? Menu yang sudah ada, foto, PIN dan pengaturan lokal tidak akan ditimpa.'))return;
+ const cb='jawaraRestoreEmergency_'+Date.now(),sc=document.createElement('script');let finished=false;
+ const finish=()=>{if(finished)return;finished=true;clearTimeout(timer);delete window[cb];sc.remove()};
+ const fail=m=>{finish();alert(m)};const timer=setTimeout(()=>fail('Google Drive tidak merespons. Periksa koneksi, URL /exec, dan deployment Apps Script.'),25000);
+ window[cb]=res=>{finish();try{
+  if(!res||res.ok!==true){const msg=String(res?.message||res?.error||'');if(/token|unauthori[sz]ed|forbidden|akses ditolak/i.test(msg))throw new Error('Token Salah: token tidak cocok dengan Apps Script.');throw new Error(msg||'Apps Script tidak mengembalikan backup. Periksa deployment Web App.');}
+  const remote=res?.backup?.data||res?.data?.data||res?.payload?.data||res?.data;if(!remote||typeof remote!=='object')throw new Error('Data backup Drive kosong atau formatnya tidak dikenal.');
+  if(!remote.sales)remote.sales={};const incoming=salesArray(remote.sales),local=readDB();if(!Array.isArray(local.menu))local.menu=[];if(!Array.isArray(local.expenses))local.expenses=[];
+  if(incoming.length)local.sales=incoming;else if(!Array.isArray(local.sales))local.sales=[];
+  if(!local.menu.length&&Array.isArray(remote.menu)&&remote.menu.length){local.menu=remote.menu;local.categories=remote.categories||local.categories}
+  local.pending=(local.pending||[]).filter(x=>!String(x?.id||'').startsWith('QR-')&&!x?.qrOrderId);
+  localStorage.setItem(DB,JSON.stringify(local));if(typeof db!=='undefined'&&db)Object.assign(db,local);refresh();alert('Restore Drive berhasil. Sales dipulihkan; Menu dan Foto hanya diisi jika katalog lokal kosong.');
+ }catch(err){alert('Restore Drive gagal: '+err.message+'. Data POS lama tidak dihapus.')}};
+ sc.onerror=()=>fail('Tidak dapat menghubungi Google Apps Script. Pastikan URL /exec benar, deployment aktif, dan akses Web App diizinkan. Jika server menolak token, Apps Script harus mengembalikan pesan token agar dapat dikenali sebagai Token Salah.');
+ sc.src=c.endpoint+'?action=restoreLatest&token='+encodeURIComponent(c.token)+'&branchId=jawara-global&callback='+cb;document.head.appendChild(sc);
+},true);
+
+// D. Reports: normalize all historical sales and render a compact print-ready PDF (1-2 pages).
+function reportData(){
+ const d=readDB(),from=$('rfrom')?.value||today(),to=$('rto')?.value||from;if(from>to)throw new Error('Tanggal Dari tidak boleh melewati Sampai.');
+ const all=salesArray(d.sales),sales=all.filter(x=>day(x.date)>=from&&day(x.date)<=to),expenses=(Array.isArray(d.expenses)?d.expenses:[]).filter(x=>day(x.date)>=from&&day(x.date)<=to),moves=Array.isArray(d.cashMovements)?d.cashMovements:[];
+ const sum=(a,fn)=>a.filter(fn).reduce((n,x)=>n+Number(x.total??x.amount??0),0),revenue=sales.reduce((n,x)=>n+Number(x.total||0),0),expense=expenses.reduce((n,x)=>n+Number(x.total||0),0),cashSales=sum(sales,x=>String(x.method||'').toLowerCase()==='tunai'),cashExpense=sum(expenses,x=>String(x.method||'Tunai').toLowerCase()==='tunai'),cashIn=sum(moves,x=>x.type==='IN'&&day(x.date)>=from&&day(x.date)<=to),cashOut=sum(moves,x=>x.type==='OUT'&&day(x.date)>=from&&day(x.date)<=to);
+ let opening=Number(d.cashOpenings?.[from]??d.cashFundOpening??$('openingCash')?.value??0);
+ if(d.cashOpenings?.[from]===undefined){opening+=sum(all,x=>day(x.date)<from&&String(x.method||'').toLowerCase()==='tunai')-sum((d.expenses||[]),x=>day(x.date)<from&&String(x.method||'Tunai').toLowerCase()==='tunai')+moves.filter(x=>day(x.date)<from).reduce((n,x)=>n+(x.type==='IN'?1:-1)*Number(x.amount||0),0)}
+ const products={};sales.forEach(s=>(s.items||[]).forEach(i=>{const name=i.baseName||i.name||'Menu';products[name]??={qty:0,total:0};products[name].qty+=Number(i.qty||0);products[name].total+=Number(i.subtotal??Number(i.price||0)*Number(i.qty||0))}));
+ const methods={};sales.forEach(s=>{const k=s.method||'Tidak diketahui';methods[k]=(methods[k]||0)+Number(s.total||0)});
+ return{from,to,sales,expenses,revenue,expense,net:revenue-expense,cashSales,cashExpense,cashIn,cashOut,opening,cashEnd:opening+cashSales+cashIn-cashExpense-cashOut,products,methods};
+}
+function download(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),45000)}
+function csvReport(){const d=reportData(),rows=[['JAWARA POS - LAPORAN PENJUALAN & KEUANGAN',d.from+' s.d. '+d.to],['Sales / Omzet',d.revenue],['Total Pengeluaran',d.expense],['Penjualan Bersih',d.net],['Kas Awal',d.opening],['Penjualan Tunai',d.cashSales],['Kas Masuk Manual',d.cashIn],['Pengeluaran Tunai',d.cashExpense],['Kas Keluar Manual',d.cashOut],['Cash di Laci Akhir',d.cashEnd],[],['RINCIAN SALES','Tanggal','Waktu','ID','Produk','Qty','Metode','Nominal']];d.sales.forEach(s=>(s.items||[]).forEach(i=>rows.push(['SALES',s.date||'',s.time||'',s.id||'',i.name||i.baseName||'',i.qty||0,s.method||'',i.subtotal??Number(i.price||0)*Number(i.qty||0)])));rows.push([],['PENGELUARAN','Tanggal','Keperluan','Nominal']);d.expenses.forEach(x=>rows.push(['PENGELUARAN',x.date||'',x.name||x.note||'',x.total||0]));download(`Laporan-JAWARA-${d.from}-${d.to}.csv`,new Blob(['\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}))}
+function pdfReport(){const d=reportData(),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),m=money;
+ const productRows=Object.entries(d.products).sort((a,b)=>b[1].qty-a[1].qty).map(([n,v])=>`<tr><td>${esc(n)}</td><td class="num">${v.qty}</td><td class="num">${m(v.total)}</td></tr>`).join('')||'<tr><td colspan="3">Tidak ada produk terjual</td></tr>';
+ const expenseRows=d.expenses.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.name||x.note||'')}</td><td class="num">${m(x.total)}</td></tr>`).join('')||'<tr><td colspan="3">Tidak ada pengeluaran</td></tr>';
+ const methodRows=Object.entries(d.methods).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${m(v)}</td></tr>`).join('')||'<tr><td colspan="2">Tidak ada transaksi</td></tr>';
+ const detailRows=d.sales.flatMap(s=>(s.items||[]).map(i=>`<tr><td>${esc(s.date)}</td><td>${esc(s.id||'')}</td><td>${esc(i.name||i.baseName||'')}</td><td class="num">${Number(i.qty||0)}</td><td class="num">${m(i.subtotal??Number(i.price||0)*Number(i.qty||0))}</td></tr>`)).join('')||'<tr><td colspan="5">Tidak ada sales pada periode ini</td></tr>';
+ const html=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laporan JAWARA ${d.from}-${d.to}</title><style>@page{size:A4;margin:9mm}*{box-sizing:border-box}body{font:9px Arial,sans-serif;color:#252525;margin:0}h1{font-size:15px;text-align:center;color:#8e1725;margin:0 0 2px}h2{font-size:10px;background:#f0f0f0;padding:4px 6px;margin:8px 0 3px;color:#4a2024}p{margin:2px 0 5px;text-align:center}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.card{border:1px solid #ddd;border-radius:4px;padding:5px}.card b{display:block;color:#8e1725;font-size:11px;margin-top:2px}table{width:100%;border-collapse:collapse;margin:3px 0 6px}th,td{border:1px solid #ddd;padding:3px 4px;text-align:left}th{background:#f6eeee}.num{text-align:right;white-space:nowrap}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.foot{margin-top:6px;font-size:8px;color:#555;text-align:right}@media print{tr{break-inside:avoid}h2{break-after:avoid}.summary,table{break-inside:auto}}</style></head><body><h1>JAWARA RESTAURANT & CAFE</h1><p>LAPORAN PENJUALAN & KEUANGAN<br>Periode ${esc(d.from)} s.d. ${esc(d.to)}</p><div class="summary"><div class="card">Sales / Omzet<b>${m(d.revenue)}</b></div><div class="card">Pengeluaran<b>${m(d.expense)}</b></div><div class="card">Penjualan Bersih<b>${m(d.net)}</b></div><div class="card">Cash di Laci<b>${m(d.cashEnd)}</b></div></div><div class="two"><section><h2>KAS TUNAI</h2><table><tr><td>Kas awal periode</td><td class="num">${m(d.opening)}</td></tr><tr><td>Penjualan tunai</td><td class="num">${m(d.cashSales)}</td></tr><tr><td>Kas masuk</td><td class="num">${m(d.cashIn)}</td></tr><tr><td>Pengeluaran tunai</td><td class="num">-${m(d.cashExpense)}</td></tr><tr><td>Kas keluar</td><td class="num">-${m(d.cashOut)}</td></tr><tr><th>Cash di Laci Akhir</th><th class="num">${m(d.cashEnd)}</th></tr></table></section><section><h2>METODE PEMBAYARAN</h2><table>${methodRows}</table></section></div><h2>MENU TERJUAL</h2><table><tr><th>Produk</th><th class="num">Qty</th><th class="num">Omzet</th></tr>${productRows}</table><h2>PENGELUARAN</h2><table><tr><th>Tanggal</th><th>Keperluan</th><th class="num">Nominal</th></tr>${expenseRows}</table><h2>DETAIL SALES</h2><table><tr><th>Tanggal</th><th>ID</th><th>Produk</th><th class="num">Qty</th><th class="num">Nominal</th></tr>${detailRows}</table><div class="foot">Dibuat otomatis oleh Hybrid POS JAWARA.</div></body></html>`;
+ const w=window.open('','_blank');if(!w){alert('Izinkan pop-up untuk membuat PDF.');return}w.document.open();w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(_){}},600);
+}
+document.addEventListener('click',e=>{const csv=e.target.closest('#jawaraDownloadReport'),pdf=e.target.closest('#jawaraDownloadPDF');if(csv){e.preventDefault();e.stopImmediatePropagation();try{csvReport()}catch(err){alert('Download Laporan gagal: '+err.message)}}if(pdf){e.preventDefault();e.stopImmediatePropagation();try{pdfReport()}catch(err){alert('Download PDF gagal: '+err.message)}}},true);
+
+// E. Ensure empty/whitespace search always shows all catalog items.
+function fixSearch(){const input=$('search');if(!input)return;let box=$('jawaraSearchActions');if(!box){box=document.createElement('div');box.id='jawaraSearchActions';box.style.cssText='display:flex;gap:7px;flex-wrap:wrap;margin:6px 0';box.innerHTML='<button type="button" id="jawaraSearchClear" class="secondary">X / Hapus Filter</button><button type="button" id="jawaraSearchAll" class="secondary">Tampilkan Semua Menu</button>';input.parentElement.appendChild(box);const clear=()=>{input.value='';try{if(typeof cat!=='undefined')cat='Semua'}catch(_){};if(typeof renderCats==='function')renderCats();if(typeof renderProducts==='function')renderProducts()};$('jawaraSearchClear').onclick=clear;$('jawaraSearchAll').onclick=clear;}if(!input.value.trim()){input.value='';if(typeof renderProducts==='function')renderProducts()}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fixSearch);else fixSearch();
+
+// F. Compress uploaded menu photos to ~100KB before they enter localStorage.
+document.addEventListener('change',e=>{const input=e.target;if(!(input instanceof HTMLInputElement)||input.type!=='file'||!input.accept.includes('image'))return;const f=input.files?.[0];if(!f||f.size<=100*1024)return;const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{let w=img.width,h=img.height,scale=Math.min(1,1200/Math.max(w,h));w=Math.round(w*scale);h=Math.round(h*scale);const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,w,h);let q=.82,data=c.toDataURL('image/jpeg',q);while(data.length>132000&&q>.3){q-=.07;data=c.toDataURL('image/jpeg',q)}if(data.length>136000){w=Math.round(w*.75);h=Math.round(h*.75);c.width=w;c.height=h;ctx.drawImage(img,0,0,w,h);data=c.toDataURL('image/jpeg',.38)}window.menuPhotoData=data;if($('menuPhotoPreview'))$('menuPhotoPreview').src=data;};img.src=reader.result};reader.readAsDataURL(f)},true);
+// Closing range daily breakdown + explicit cashier close confirmation.
+function closingRangeSummary(){
+ const from=$('closingDate')?.value||today(),to=$('closingToDate')?.value||from,shift=$('closingShift')?.value||'ALL';
+ const norm=x=>String(x||'').toLowerCase().includes('shift 2')?'Shift 2':String(x||'').toLowerCase().includes('shift 1')?'Shift 1':'';
+ const allowed=shift==='ALL'?['Shift 1','Shift 2']:[shift],sales=salesArray(readDB().sales).filter(x=>day(x.date)>=from&&day(x.date)<=to&&(shift==='ALL'||!x.shift||!norm(x.shift)||allowed.includes(norm(x.shift))));
+ const by={};sales.forEach(x=>{const k=day(x.date)||from;by[k]??={count:0,total:0};by[k].count++;by[k].total+=Number(x.total||0)});
+ let box=$('jawaraClosingDaily');if(!box){box=document.createElement('div');box.id='jawaraClosingDaily';box.className='panel';const parent=$('mokatClosingPanel');parent?.insertBefore(box,$('clMethodRows')?.closest('.tablewrap')||null)}
+ box.innerHTML='<h3>Ringkasan Harian per Tanggal</h3><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Jumlah Resi</th><th>Total Sales</th></tr></thead><tbody>'+(Object.entries(by).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>`<tr><td>${k}</td><td>${v.count}</td><td>${money(v.total)}</td></tr>`).join('')||'<tr><td colspan="3">Belum ada transaksi pada periode dan shift ini.</td></tr>')+'</tbody></table></div>';
+}
+['closingDate','closingToDate','closingShift'].forEach(id=>$(id)?.addEventListener('change',()=>setTimeout(closingRangeSummary,30)));
+if($('clDoClose'))$('clDoClose').addEventListener('click',e=>{
+ e.preventDefault();e.stopImmediatePropagation();const from=$('closingDate')?.value||today(),to=$('closingToDate')?.value||from,shift=$('closingShift')?.value||'ALL';
+ const d=readDB(),sales=salesArray(d.sales).filter(x=>day(x.date)>=from&&day(x.date)<=to&&(shift==='ALL'||!x.shift||String(x.shift).includes(shift))),expenses=(d.expenses||[]).filter(x=>day(x.date)>=from&&day(x.date)<=to&&(shift==='ALL'||!x.shift||String(x.shift).includes(shift))),moves=(d.cashMovements||[]).filter(x=>day(x.date)>=from&&day(x.date)<=to&&(shift==='ALL'||!x.shift||String(x.shift).includes(shift)));
+ const cashSales=sales.filter(x=>x.method==='Tunai').reduce((n,x)=>n+Number(x.total||0),0),cashExp=expenses.filter(x=>(x.method||'Tunai')==='Tunai').reduce((n,x)=>n+Number(x.total||0),0),cashIn=moves.filter(x=>x.type==='IN').reduce((n,x)=>n+Number(x.amount||0),0),cashOut=moves.filter(x=>x.type==='OUT').reduce((n,x)=>n+Number(x.amount||0),0),opening=Number(d.cashOpenings?.[from]??d.cashFundOpening??0),estimate=opening+cashSales+cashIn-cashExp-cashOut;
+ if(!confirm(`TUTUP KASIR?\nPeriode: ${from} s.d. ${to}\nShift: ${shift}\nSales: ${money(sales.reduce((n,x)=>n+Number(x.total||0),0))}\nEstimasi Cash di Laci: ${money(estimate)}`))return;
+ const entered=prompt('Masukkan Kas Akhir / Cash di Laci hasil hitung fisik:',String(estimate));if(entered===null)return;const finalCash=Number(String(entered).replace(/[^0-9.-]/g,''));if(!Number.isFinite(finalCash)||finalCash<0){alert('Nominal Kas Akhir tidak valid. Closing belum disimpan.');return}
+ const key=from+'|'+to+'|'+shift;d.closings=Array.isArray(d.closings)?d.closings:[];const rec={key,date:from,from,to,shift,closedAt:new Date().toISOString(),total:sales.reduce((n,x)=>n+Number(x.total||0),0),receipts:sales.length,cashEstimate:estimate,cashFinal:finalCash,summary:`CLOSING ${from} s.d. ${to} | ${shift}\nSales: ${money(sales.reduce((n,x)=>n+Number(x.total||0),0))}\nCash estimasi: ${money(estimate)}\nCash akhir fisik: ${money(finalCash)}`};const ix=d.closings.findIndex(x=>x.key===key);if(ix>=0)d.closings[ix]=rec;else d.closings.push(rec);
+ try{localStorage.setItem(DB,JSON.stringify(d));if(typeof db!=='undefined')Object.assign(db,d);if(typeof report==='function')report();if(typeof renderCashFund==='function')renderCashFund();closingRangeSummary();if($('closingStateBadge'))$('closingStateBadge').textContent='Sudah closing • '+new Date(rec.closedAt).toLocaleString('id-ID');alert('Closing berhasil disimpan ke Riwayat Closing.')}catch(err){alert('Closing gagal disimpan: '+err.message+'. Data transaksi tidak dihapus.')}
+},true);
+setTimeout(closingRangeSummary,500);
+// G. Do not re-enable QR after reload/restore. Auto backup queue remains event-driven and 5s debounced.
+try{const orig=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===DB){try{const d=JSON.parse(v);d.pending=(d.pending||[]).filter(x=>!String(x?.id||'').startsWith('QR-')&&!x?.qrOrderId);v=JSON.stringify(d)}catch(_){}}return orig.call(this,k,v)}}catch(_){}
+
 })();
 </script>
 </body></html>
