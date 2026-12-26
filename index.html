@@ -568,14 +568,15 @@ function needsTemperature(m){let n=(m.name||'').toLowerCase();return (m.category
 function displayMenuName(m){return /^teh tawar (es|hot)$/i.test(m.name)?'Teh Tawar':m.name}
 function total(){return Object.entries(cart).reduce((a,[k,q])=>a+(menuForCartKey(k)?.price||0)*q,0)}
 function jawaraNormalizeCategory(m){
- const raw=String(m&&m.category!=null?m.category:'').trim().toUpperCase();
+ const raw=String(m&&m.category!=null?m.category:'').trim();
  const code=String(m&&(m.code||m.menuCode)||'').trim().toUpperCase();
- const norm=v=>v.replace(/[^A-Z0-9]+/g,' ').trim();
+ const norm=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
  const r=norm(raw),c=norm(code);
- // Keep an already valid category first; use SKU prefix only when category is missing/invalid.
  if(r==='MAKANAN'||r==='FOOD')return 'Makanan';
  if(r==='SNACK'||r==='CEMILAN')return 'Snack';
  if(r==='MINUMAN'||r==='DRINK'||r==='BEVERAGE')return 'Minuman';
+ // Preserve any user-created category exactly (Juice, Mie, Rempah-rempah, Kukusan, etc.).
+ if(raw)return raw;
  if(/(^|\s)MKN(\s|$)/.test(c))return 'Makanan';
  if(/(^|\s)SNK(\s|$)/.test(c))return 'Snack';
  if(/(^|\s)MNM(\s|$)/.test(c))return 'Minuman';
@@ -599,7 +600,12 @@ function jawaraEnsureMenuCatalog(){
 function jawaraNormalizeMenuCategories(){jawaraEnsureMenuCatalog();}
 function renderCats(){
  const host=$('cats');if(!host)return;
- const cats=['Semua','Makanan','Snack','Minuman'];
+ const d=(typeof db!=='undefined'&&db)?db:{};
+ const saved=Array.isArray(d.categories)?d.categories:[];
+ const fromMenu=Array.isArray(d.menu)?d.menu.map(m=>jawaraNormalizeCategory(m)):[];
+ const unique=new Map();
+ [...saved,...fromMenu].forEach(value=>{const name=String(value==null?'':value).trim();if(!name||/^semua$/i.test(name))return;const key=name.toLocaleLowerCase('id-ID');if(!unique.has(key))unique.set(key,name);});
+ const cats=['Semua',...Array.from(unique.values()).sort((a,b)=>a.localeCompare(b,'id-ID'))];
  if(!cats.includes(cat))cat='Semua';
  host.innerHTML=cats.map(c=>`<button type="button" class="${cat===c?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
  host.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.cat;renderCats();renderProducts();}));
@@ -918,6 +924,9 @@ function testPrinter(){
  }
 })();
 <\/script>
+
+
+
 
 
 
@@ -3996,7 +4005,7 @@ try{const orig=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v)
    console.error('JAWARA menu boot recovery:',e);
    // Last-resort tabs remain visible even if another POS module throws.
    var cats=document.getElementById('cats');
-   if(cats&&!cats.children.length){cats.innerHTML=['Semua','Makanan','Snack','Minuman'].map(function(c){return '<button type="button" data-jawara-cat="'+c+'">'+c+'</button>';}).join('');cats.querySelectorAll('[data-jawara-cat]').forEach(function(b){b.addEventListener('click',function(){try{cat=b.dataset.jawaraCat;bootMenu();}catch(_){}});});}
+   if(cats&&!cats.children.length){try{if(typeof renderCats==='function')renderCats();}catch(_){cats.innerHTML='<button type="button" data-cat="Semua">Semua</button>';}}
    var grid=document.getElementById('products');if(grid&&!grid.innerHTML.trim())grid.innerHTML='<p class="muted" style="grid-column:1/-1">Menu sedang dimuat. Silakan tunggu sebentar.</p>';
   }
  }
@@ -4007,6 +4016,59 @@ try{const orig=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v)
  var search=document.getElementById('search');if(search)search.addEventListener('input',function(){setTimeout(bootMenu,0);});
  // Restore callbacks in this build call refresh() after merging; this listener also covers cross-tab updates.
  window.addEventListener('storage',function(e){if(e.key==='jawara_pos_v1')setTimeout(bootMenu,100);});
+})();
+</script>
+<script id="jawara-dynamic-categories-and-logout-fix">
+(function(){
+ 'use strict';
+ const DB_KEY='jawara_pos_v1';
+ function refreshDynamicCategories(){
+  try{
+   if(typeof jawaraEnsureMenuCatalog==='function')jawaraEnsureMenuCatalog();
+   if(typeof renderCats==='function')renderCats();
+   if(typeof renderProducts==='function')renderProducts();
+  }catch(err){console.warn('Refresh kategori dinamis:',err);}
+ }
+ // Always derive front-page tabs from saved categories plus categories used by menu items.
+ function installCategoryRefresh(){
+  const add=$('addCategory');
+  if(add&&!add.__jawaraDynamicRefresh){add.__jawaraDynamicRefresh=true;add.addEventListener('click',()=>setTimeout(refreshDynamicCategories,80));}
+  const rename=$('saveCategoryName');
+  if(rename&&!rename.__jawaraDynamicRefresh){rename.__jawaraDynamicRefresh=true;rename.addEventListener('click',()=>setTimeout(refreshDynamicCategories,80));}
+  const save=$('saveMenu');
+  if(save&&!save.__jawaraDynamicRefresh){save.__jawaraDynamicRefresh=true;save.addEventListener('click',()=>setTimeout(refreshDynamicCategories,80));}
+ }
+ function logoutNow(){
+  const d=JSON.parse(localStorage.getItem(DB_KEY)||'{}');
+  // Only clear the active identity/session. Preserve sales, menu, photos, prices, branch and settings.
+  d.staff={};
+  localStorage.setItem(DB_KEY,JSON.stringify(d));
+  try{if(typeof db!=='undefined'&&db)db.staff={};}catch(_){}
+  const box=document.getElementById('staffLogin');
+  if(box){box.style.display='flex';box.scrollTop=0;}
+  document.body.classList.add('login-open');
+  ['adminPin','employeeLoginPin'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  const emp=document.getElementById('employeeLoginSelect');if(emp)emp.value='';
+  const err=document.getElementById('loginError');if(err)err.textContent='';
+  try{if(typeof refreshAccess==='function')refreshAccess();}catch(_){}
+  try{if(typeof renderLoginChoices==='function')renderLoginChoices();}catch(_){}
+  try{if(typeof renderRolePinSetup==='function')renderRolePinSetup();}catch(_){}
+  try{if(typeof refreshDynamicCategories==='function')refreshDynamicCategories();}catch(_){}
+ }
+ function installLogout(){
+  const button=document.getElementById('logoutStaff');if(!button||button.__jawaraLogoutFix)return;
+  button.__jawaraLogoutFix=true;
+  button.addEventListener('click',function(e){
+   e.preventDefault();e.stopImmediatePropagation();
+   if(!window.confirm('Keluar dari akun dan kembali ke login?'))return;
+   try{logoutNow();}catch(err){console.error('Logout JAWARA:',err);alert('Logout gagal: '+err.message);}
+  },true);
+ }
+ function boot(){installCategoryRefresh();installLogout();refreshDynamicCategories();}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ window.addEventListener('load',boot);
+ document.addEventListener('click',function(e){if(e.target.closest('#loginSubmit'))setTimeout(refreshDynamicCategories,120);});
+ window.addEventListener('storage',function(e){if(e.key===DB_KEY)setTimeout(refreshDynamicCategories,60);});
 })();
 </script>
 </body></html>
