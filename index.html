@@ -568,21 +568,63 @@ function needsTemperature(m){let n=(m.name||'').toLowerCase();return (m.category
 function displayMenuName(m){return /^teh tawar (es|hot)$/i.test(m.name)?'Teh Tawar':m.name}
 function total(){return Object.entries(cart).reduce((a,[k,q])=>a+(menuForCartKey(k)?.price||0)*q,0)}
 function jawaraNormalizeCategory(m){
- const raw=String(m?.category||'').trim().toUpperCase(),code=String(m?.code||m?.menuCode||'').trim().toUpperCase();
- const token=(raw+' '+code).replace(/[^A-Z0-9]+/g,' ');
- if(/(^|\s)MKN(\s|$)/.test(token)||/MAKANAN|FOOD/.test(token))return 'Makanan';
- if(/(^|\s)SNK(\s|$)/.test(token)||/SNACK/.test(token))return 'Snack';
- if(/(^|\s)MNM(\s|$)/.test(token)||/MINUMAN|DRINK|BEVERAGE/.test(token))return 'Minuman';
- const n=String(m?.name||'').toLowerCase();
- if(/sate|soto|tongseng|nasi|ayam|daging|sop|soup|bakso|mie|mi |kwetiau|ikan|telur|sayur/.test(n))return 'Makanan';
+ const raw=String(m&&m.category!=null?m.category:'').trim().toUpperCase();
+ const code=String(m&&(m.code||m.menuCode)||'').trim().toUpperCase();
+ const norm=v=>v.replace(/[^A-Z0-9]+/g,' ').trim();
+ const r=norm(raw),c=norm(code);
+ // Keep an already valid category first; use SKU prefix only when category is missing/invalid.
+ if(r==='MAKANAN'||r==='FOOD')return 'Makanan';
+ if(r==='SNACK'||r==='CEMILAN')return 'Snack';
+ if(r==='MINUMAN'||r==='DRINK'||r==='BEVERAGE')return 'Minuman';
+ if(/(^|\s)MKN(\s|$)/.test(c))return 'Makanan';
+ if(/(^|\s)SNK(\s|$)/.test(c))return 'Snack';
+ if(/(^|\s)MNM(\s|$)/.test(c))return 'Minuman';
+ const n=String(m&&m.name||'').toLowerCase();
  if(/kerupuk|emping|kentang goreng|singkong|risol|gorengan|snack|cemilan|keripik/.test(n))return 'Snack';
+ if(/sate|soto|tongseng|nasi|ayam|daging|sop|soup|bakso|mie|mi |kwetiau|ikan|telur|sayur/.test(n))return 'Makanan';
  if(/kopi|teh|jus|juice|susu|matcha|cok|choco|cokelat|air mineral|es |wedang|lemon|syrup|soda|milk|latte|americano|cappuccino/.test(n))return 'Minuman';
  return 'Makanan';
 }
-function jawaraNormalizeMenuCategories(){(Array.isArray(db.menu)?db.menu:[]).forEach(m=>{if(m&&typeof m==='object')m.category=jawaraNormalizeCategory(m)});}
-jawaraNormalizeMenuCategories();
-function renderCats(){const cs=['Semua','Makanan','Snack','Minuman'];$('cats').innerHTML=cs.map(c=>`<button class="${cat===c?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');document.querySelectorAll('#cats [data-cat]').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;renderCats();renderProducts()})}
-function renderProducts(){jawaraNormalizeMenuCategories();let q=String($('search')?.value||'').trim().toLocaleLowerCase('id-ID');let a=db.menu.filter(m=>{if(/^teh tawar hot$/i.test(m.name))return false;let label=displayMenuName(m);return (cat==='Semua'||jawaraNormalizeCategory(m)===cat)&&label.toLocaleLowerCase('id-ID').includes(q)});$('products').innerHTML=a.map(m=>`<button class="product" data-add="${esc(m.name)}"><img class="prodphoto" src="${m.photo||''}" onerror="this.style.display='none'" alt=""><span class="prodmeta"><b>${esc(displayMenuName(m))}</b>${m.code?`<small class="muted">${esc(m.code)}</small>`:''}<span class="price">${Number(m.price||0)>0?money(m.price):'Harga belum diisi'}</span>${needsTemperature(m)?'<small class="muted">Pilih Ice / Hot</small>':''}</span></button>`).join('');document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{let m=db.menu.find(x=>x.name===b.dataset.add);if(!m)return;if(!(Number(m.price)>0))return alert('Harga jual menu ini belum diisi. Silakan atur melalui tab Menu terlebih dahulu.');let variant='';if(needsTemperature(m)){let answer=prompt('Pilih suhu untuk '+displayMenuName(m)+': ketik ICE atau HOT','ICE');if(answer===null)return;variant=answer.trim().toUpperCase();if(!['ICE','HOT'].includes(variant))return alert('Pilihan hanya ICE atau HOT.');if(/^teh tawar (es|hot)$/i.test(m.name)){let target=variant==='ICE'?'Teh Tawar Es':'Teh Tawar Hot';m=db.menu.find(x=>x.name.toLowerCase()===target.toLowerCase())||m;}}let key=m.name+(variant?'|||'+variant:'');cart[key]=(cart[key]||0)+1;renderCart()})}
+function jawaraEnsureMenuCatalog(){
+ if(!Array.isArray(db.menu))db.menu=[];
+ db.menu=db.menu.filter(m=>m&&typeof m==='object'&&typeof m.name==='string'&&m.name.trim());
+ if(!db.menu.length&&Array.isArray(DEFAULT_MENU))db.menu=DEFAULT_MENU.map(m=>({...m}));
+ if(Array.isArray(DEFAULT_MENU)&&db.menu.length){
+  const names=new Set(db.menu.map(m=>String(m.name||'').trim().toLowerCase()));
+  DEFAULT_MENU.forEach(m=>{if(!names.has(String(m.name||'').trim().toLowerCase()))db.menu.push({...m});});
+ }
+ db.menu.forEach(m=>{if(m&&typeof m==='object')m.category=jawaraNormalizeCategory(m)});
+ return db.menu;
+}
+function jawaraNormalizeMenuCategories(){jawaraEnsureMenuCatalog();}
+function renderCats(){
+ const host=$('cats');if(!host)return;
+ const cats=['Semua','Makanan','Snack','Minuman'];
+ if(!cats.includes(cat))cat='Semua';
+ host.innerHTML=cats.map(c=>`<button type="button" class="${cat===c?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+ host.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.cat;renderCats();renderProducts();}));
+}
+function renderProducts(){
+ const host=$('products');if(!host)return;
+ const menu=jawaraEnsureMenuCatalog();
+ const search=$('search');const q=String(search&&search.value||'').trim().toLocaleLowerCase('id-ID');
+ const list=menu.filter(m=>{
+  if(/^teh tawar hot$/i.test(String(m.name||'')))return false;
+  const label=displayMenuName(m);
+  return (cat==='Semua'||jawaraNormalizeCategory(m)===cat)&&String(label||'').toLocaleLowerCase('id-ID').includes(q);
+ });
+ host.innerHTML=list.map(m=>`<button class="product" data-add="${esc(m.name)}"><img class="prodphoto" src="${m.photo||''}" onerror="this.style.display='none'" alt=""><span class="prodmeta"><b>${esc(displayMenuName(m))}</b>${m.code?`<small class="muted">${esc(m.code)}</small>`:''}<span class="price">${Number(m.price||0)>0?money(m.price):'Harga belum diisi'}</span>${needsTemperature(m)?'<small class="muted">Pilih Ice / Hot</small>':''}</span></button>`).join('')||'<p class="muted" style="grid-column:1/-1">Menu belum tersedia.</p>';
+ host.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
+  let m=menu.find(x=>x.name===b.dataset.add);if(!m)return;
+  if(!(Number(m.price)>0))return alert('Harga jual menu ini belum diisi. Silakan atur melalui tab Menu terlebih dahulu.');
+  let variant='';if(needsTemperature(m)){
+   let answer=prompt('Pilih suhu untuk '+displayMenuName(m)+': ketik ICE atau HOT','ICE');if(answer===null)return;
+   variant=answer.trim().toUpperCase();if(!['ICE','HOT'].includes(variant))return alert('Pilihan hanya ICE atau HOT.');
+   if(/^teh tawar (es|hot)$/i.test(m.name)){let target=variant==='ICE'?'Teh Tawar Es':'Teh Tawar Hot';m=menu.find(x=>String(x.name).toLowerCase()===target.toLowerCase())||m;}
+  }
+  let key=m.name+(variant?'|||'+variant:'');cart[key]=(cart[key]||0)+1;renderCart();
+ });
+}
 function renderCart(){$('cart').innerHTML=Object.entries(cart).map(([key,q])=>{let m=menuForCartKey(key),p=cartParts(key);let label=displayMenuName(m)+(p.variant?' ('+p.variant+')':'');return `<div class="cartline"><div><b>${esc(label)}</b><br><small>${money(m.price)} × ${q}</small></div><div class="qty"><button data-minus="${esc(key)}">−</button>${q}<button data-plus="${esc(key)}">+</button><button class="danger" data-remove="${esc(key)}" title="Hapus dengan PIN">✕</button></div><b>${money(m.price*q)}</b></div>`}).join('')||'<p class="muted">Belum ada menu dipilih.</p>';$('total').textContent=money(total());if($('cfdItems')&&typeof customerDisplayRender==='function')customerDisplayRender();document.querySelectorAll('[data-plus]').forEach(b=>b.onclick=()=>{cart[b.dataset.plus]++;renderCart()});document.querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>{let n=b.dataset.minus,m=menuForCartKey(n),parts=cartParts(n);if(!Array.isArray(db.voidLogs))db.voidLogs=[];db.voidLogs.push({id:'VOID-ITEM-'+Date.now(),type:'VOID_ITEM',date:today(),time:new Date().toLocaleTimeString('id-ID'),saleId:currentOrderId||'DRAFT',itemName:(m?.name||parts.baseName)+(parts.variant?' ('+parts.variant+')':''),qty:1,amount:Number(m?.price||0),cashier:db.staff?.name||'Karyawan',shift:db.staff?.shift||'',reason:'Jumlah item dikurangi sebelum pembayaran'});if(--cart[n]<=0)delete cart[n];save();renderCart()});document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{let pin=prompt('Masukkan PIN dari Andre untuk menghapus item:');if(pin===null)return;if(pin!==db.deletePin)return alert('PIN salah. Item tidak dihapus.');const key=b.dataset.remove,q=Number(cart[key]||0),m=menuForCartKey(key),parts=cartParts(key);if(!Array.isArray(db.voidLogs))db.voidLogs=[];db.voidLogs.push({id:'VOID-ITEM-'+Date.now(),type:'VOID_ITEM',date:today(),time:new Date().toLocaleTimeString('id-ID'),saleId:currentOrderId||'DRAFT',itemName:(m?.name||parts.baseName)+(parts.variant?' ('+parts.variant+')':''),qty:q,amount:Number(m?.price||0)*q,cashier:db.staff?.name||'Karyawan',shift:db.staff?.shift||'',reason:'Item dihapus dari pesanan sebelum pembayaran'});save();delete cart[key];renderCart()});change()}
 function change(){$('change').textContent=money(Math.max(0,Number($('cash').value||0)-total()))}
 function printerProfile(){let id=db.printer?.profile||'rongta';if(id==='rongta')return{id:'rongta',name:'Xprinter X58BT II / RPP02N',model:'X58BT II',protocol:'ESC/POS',width:58,mode:db.printer?.mode||'spp',mac:db.printer?.mac||'66:22:E6:B7:F6:25'};if(id==='gprinter')return{id:'gprinter',name:'GPrinter A280',model:'A280',protocol:'ESC/POS',width:58,mode:db.printer?.mode||'spp',mac:db.printer?.mac||''};return{id:'eppos',name:'EPPOS EP58M',model:'EP58M',protocol:'ESC/POS',width:58,mode:db.printer?.mode||'spp',mac:db.printer?.mac||''}}
@@ -1336,7 +1378,7 @@ $('today').textContent=new Date().toLocaleDateString('id-ID');if($('dailyReportF
 function mokatRenderProductReport(){const from=$('productReportFrom')?.value||today(),to=$('productReportTo')?.value||today(),map={};let qty=0,revenue=0;(db.sales||[]).filter(s=>s.date>=from&&s.date<=to).forEach(s=>(mokatSaleWithFreeItem(s).items||[]).forEach(i=>{const name=String(i.baseName||i.name||'Menu').replace(/\s—\s(?:FREE|GRATIS)$/i,'').trim(),q=Number(i.qty||0),amount=Number(i.subtotal??(Number(i.price||0)*q));if(!map[name])map[name]={qty:0,revenue:0};map[name].qty+=q;map[name].revenue+=amount;qty+=q;revenue+=amount;}));const rows=Object.entries(map).sort((a,b)=>b[1].qty-a[1].qty);$('productReportQty').textContent=qty;$('productReportRevenue').textContent=money(revenue);$('productReportRows').innerHTML=rows.map(([n,v])=>`<tr><td>${esc(n)}</td><td>${v.qty}</td><td>${money(v.qty? v.revenue/v.qty:0)}</td><td>${money(v.revenue)}</td></tr>`).join('')||'<tr><td colspan="4">Belum ada produk terjual pada periode ini.</td></tr>';window.mokatProductReportText=['RINGKASAN PENJUALAN PRODUK',from+' s.d. '+to,'Total item: '+qty,'Total omzet: '+money(revenue),...rows.map(([n,v])=>n+' × '+v.qty+' = '+money(v.revenue))].join('\n');}
 function mokatRenderVoidReport(){const from=$('voidReportFrom')?.value||today(),to=$('voidReportTo')?.value||today(),rows=[];(db.cancellations||[]).forEach(x=>{const d=String(x.date||'');if(d>=from&&d<=to)rows.push({date:d,time:x.cancelledAt||x.time||'',type:'VOID_ORDER',id:x.saleId||x.id,items:'Total '+money(x.total),who:x.cancelledBy||x.cashier||'-',reason:x.reason||'-'});});(db.voidLogs||[]).forEach(x=>{const d=String(x.date||'');if(d>=from&&d<=to)rows.push({date:d,time:x.time||x.at||'',type:x.type||'VOID_ITEM',id:x.saleId||'-',items:x.type==='VOID_ORDER'?(x.items||[]).map(i=>i.name+' ×'+i.qty).join(', ')+' · '+money(x.amount):((x.itemName||'-')+' ×'+(x.qty||0)+' · '+money(x.amount)),who:x.cashier||x.by||'-',reason:x.reason||'-'});});rows.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));$('voidReportRows').innerHTML=rows.map(x=>`<tr><td>${esc(x.date)} ${esc(x.time)}</td><td>${esc(x.type)}</td><td>${esc(x.id)}</td><td>${esc(x.items)}</td><td>${esc(x.who)}</td><td>${esc(x.reason)}</td></tr>`).join('')||'<tr><td colspan="6">Belum ada log pembatalan pada periode ini.</td></tr>';window.mokatVoidReportText=['LOG TRANSAKSI / VOID',from+' s.d. '+to,...rows.map(x=>[x.date,x.time,x.type,x.id,x.items,x.who,x.reason].join(' | '))].join('\n');}
 const dateNowForReport=today();['productReportFrom','productReportTo','voidReportFrom','voidReportTo','cashFundFrom','cashFundTo'].forEach(id=>{if($(id))$(id).value=dateNowForReport;});['productReportApply','voidReportApply','cashFundApply'].forEach(id=>$(id)?.addEventListener('click',()=>{if(id==='productReportApply')mokatRenderProductReport();else if(id==='voidReportApply')mokatRenderVoidReport();else renderCashFund();}));['productReportFrom','productReportTo'].forEach(id=>$(id)?.addEventListener('change',mokatRenderProductReport));['voidReportFrom','voidReportTo'].forEach(id=>$(id)?.addEventListener('change',mokatRenderVoidReport));['cashFundFrom','cashFundTo'].forEach(id=>$(id)?.addEventListener('change',renderCashFund));$('cashFundMonth')?.addEventListener('click',()=>{const n=new Date(),y=n.getFullYear(),m=String(n.getMonth()+1).padStart(2,'0');$('cashFundFrom').value=y+'-'+m+'-01';$('cashFundTo').value=today();renderCashFund();});$('productReportPrint')?.addEventListener('click',()=>mokatPrintReport(window.mokatProductReportText||''));$('voidReportPrint')?.addEventListener('click',()=>mokatPrintReport(window.mokatVoidReportText||''));function mokatPrintReport(t){const w=window.open('','_blank');if(!w)return alert('Izinkan pop-up untuk mencetak laporan.');w.document.write('<html><head><title>Laporan JAWARA</title><style>body{font:12px monospace;white-space:pre-wrap;padding:12px}</style></head><body>'+String(t||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'\n</body></html>');w.document.close();w.focus();w.print();}
-if($('cashFundSave'))$('cashFundSave').addEventListener('click',()=>setTimeout(renderCashFund,0));mokatRenderProductReport();mokatRenderVoidReport();ensureHppEstimates();renderCats();renderProducts();renderCart();renderPending();menuInit();menuRender();hppRender();report();renderDailyReport();expenses();profitReport();renderCashFund();
+if($('cashFundSave'))$('cashFundSave').addEventListener('click',()=>setTimeout(renderCashFund,0));try{jawaraEnsureMenuCatalog();}catch(e){console.warn('Menu catalog:',e)}try{renderCats();}catch(e){console.warn('Menu tabs:',e)}try{renderProducts();}catch(e){console.warn('Menu grid:',e)}try{renderCart();}catch(e){console.warn('Cart init:',e)}try{renderPending();}catch(e){}try{menuInit();menuRender();}catch(e){console.warn('Menu management init:',e)}try{mokatRenderProductReport();}catch(e){}try{mokatRenderVoidReport();}catch(e){}try{ensureHppEstimates();}catch(e){}try{hppRender();}catch(e){}try{report();}catch(e){}try{renderDailyReport();}catch(e){}try{expenses();}catch(e){}try{profitReport();}catch(e){}try{renderCashFund();}catch(e){}
 
 // === JAWARA employee accounts, login and shift ===
 // V35: employee records have an independent durable store as a fallback.
@@ -3405,6 +3447,7 @@ function login(){const key=$('adminRoleSelect')?.value||'Kasir 01',a=accounts.fi
  if(typeof window.staffRender==='function')window.staffRender();
  $('cashierBadge').textContent=shownName+' - '+a.role;
  $('loginError').textContent='';$('adminPin').value='';
+ try{if(typeof jawaraEnsureMenuCatalog==='function')jawaraEnsureMenuCatalog();if(typeof renderCats==='function')renderCats();if(typeof renderProducts==='function')renderProducts();}catch(menuLoginError){console.warn('Menu refresh after login:',menuLoginError);}
  document.querySelectorAll('[data-tab="pengaturan"],[data-tab="backup"]').forEach(b=>b.hidden=!['it','manager'].includes(a.role.toLowerCase()));
  return true;
 }
@@ -3938,6 +3981,32 @@ setTimeout(closingRangeSummary,500);
 // G. Do not re-enable QR after reload/restore. Auto backup queue remains event-driven and 5s debounced.
 try{const orig=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===DB){try{const d=JSON.parse(v);d.pending=(d.pending||[]).filter(x=>!String(x?.id||'').startsWith('QR-')&&!x?.qrOrderId);v=JSON.stringify(d)}catch(_){}}return orig.call(this,k,v)}}catch(_){}
 
+})();
+</script>
+
+<script id="jawara-menu-boot-recovery-v1">
+(function(){
+ 'use strict';
+ function bootMenu(){
+  try{
+   if(typeof jawaraEnsureMenuCatalog==='function')jawaraEnsureMenuCatalog();
+   if(typeof renderCats==='function')renderCats();
+   if(typeof renderProducts==='function')renderProducts();
+  }catch(e){
+   console.error('JAWARA menu boot recovery:',e);
+   // Last-resort tabs remain visible even if another POS module throws.
+   var cats=document.getElementById('cats');
+   if(cats&&!cats.children.length){cats.innerHTML=['Semua','Makanan','Snack','Minuman'].map(function(c){return '<button type="button" data-jawara-cat="'+c+'">'+c+'</button>';}).join('');cats.querySelectorAll('[data-jawara-cat]').forEach(function(b){b.addEventListener('click',function(){try{cat=b.dataset.jawaraCat;bootMenu();}catch(_){}});});}
+   var grid=document.getElementById('products');if(grid&&!grid.innerHTML.trim())grid.innerHTML='<p class="muted" style="grid-column:1/-1">Menu sedang dimuat. Silakan tunggu sebentar.</p>';
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bootMenu,{once:true});else setTimeout(bootMenu,0);
+ window.addEventListener('load',bootMenu);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)bootMenu();});
+ document.addEventListener('click',function(e){if(e.target&&e.target.closest('#loginSubmit'))setTimeout(bootMenu,100);if(e.target&&e.target.closest('#cats [data-cat]'))setTimeout(bootMenu,0);});
+ var search=document.getElementById('search');if(search)search.addEventListener('input',function(){setTimeout(bootMenu,0);});
+ // Restore callbacks in this build call refresh() after merging; this listener also covers cross-tab updates.
+ window.addEventListener('storage',function(e){if(e.key==='jawara_pos_v1')setTimeout(bootMenu,100);});
 })();
 </script>
 </body></html>
