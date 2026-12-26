@@ -353,6 +353,28 @@ body>header .brand{
 }
 </style>
 
+
+<style id="jawara-sidebar-toggle-final-fix">
+/* Final sidebar toggle rules: override legacy drawer/layout rules without touching login or POS data. */
+body > header{position:relative!important;z-index:100006!important;}
+#sidebarToggle{display:grid!important;visibility:visible!important;opacity:1!important;place-items:center!important;flex:0 0 48px!important;width:48px!important;height:46px!important;min-width:48px!important;cursor:pointer!important;touch-action:manipulation!important;}
+.jawara-nav-backdrop{position:fixed!important;inset:0!important;z-index:100003!important;display:block!important;background:rgba(15,8,8,.46)!important;backdrop-filter:blur(2px)!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity .24s ease,visibility .24s ease!important;}
+.jawara-nav-backdrop.show{opacity:1!important;visibility:visible!important;pointer-events:auto!important;}
+.app-shell{display:block!important;position:relative!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;min-height:calc(100vh - 76px)!important;overflow:visible!important;}
+.app-shell > .sidebar{display:flex!important;position:fixed!important;left:0!important;top:0!important;bottom:0!important;right:auto!important;z-index:100004!important;width:260px!important;min-width:260px!important;max-width:min(300px,86vw)!important;height:100vh!important;height:100dvh!important;min-height:100vh!important;max-height:100vh!important;flex:0 0 260px!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;transform:translateX(-105%)!important;visibility:visible!important;transition:transform .28s cubic-bezier(.22,.75,.25,1)!important;box-shadow:12px 0 36px rgba(33,8,11,.24)!important;}
+.app-shell > .sidebar.jawara-drawer-open{transform:translateX(0)!important;}
+.app-shell > main{display:block!important;position:relative!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:20px 22px 28px!important;transition:padding .2s ease!important;}
+.app-shell > .sidebar nav{display:flex!important;flex-direction:column!important;grid-template-columns:none!important;}
+.app-shell > .sidebar nav button{width:100%!important;}
+body.jawara-menu-open{overflow:hidden!important;}
+@media(max-width:720px){
+ body > header{min-height:64px!important;padding:9px 10px!important;gap:7px!important;}
+ #sidebarToggle{display:grid!important;flex-basis:42px!important;width:42px!important;height:42px!important;min-width:42px!important;font-size:22px!important;}
+ .app-shell > main{padding:10px!important;}
+ .app-shell > .sidebar{width:min(280px,86vw)!important;min-width:min(280px,86vw)!important;max-width:86vw!important;}
+}
+</style>
+
 </head><body><header><div style="display:flex;align-items:center;gap:12px"><button type="button" id="sidebarToggle" class="jawara-hamburger" aria-expanded="false" aria-label="Buka navigasi">☰</button><img loading="eager" decoding="async" src="logo-jawara.png" alt="Logo JAWARA" style="width:48px;height:48px;object-fit:contain;border-radius:50%"><div><div class="brand">JAWARA POS</div><small>Sop & Sate Jawara</small></div></div><div style="text-align:right"><small id="cashierBadge">Bar · Shift 1</small><br><small>Cabang <span id="headerBranchName">Jawara Restaurant & Cafe</span></small><br><small id="today"></small><br><button id="logoutStaff" class="secondary" style="padding:5px 9px;font-size:11px;margin-top:5px">Keluar / Ganti Shift</button></div></header>
 <div class="jawara-nav-backdrop" id="jawaraNavBackdrop"></div><div class="app-shell"><aside class="sidebar"><div class="side-profile"><div class="side-avatar">J</div><div><b>JAWARA POS</b><small>Cabang <span id="sideBranchName">Jawara Restaurant & Cafe</span></small></div></div>
 <nav aria-label="Menu utama">
@@ -2989,14 +3011,29 @@ const navStock=document.querySelector('nav [data-tab="stock"]');navStock?.addEve
 
 <script id="jawaraSidebarToggle">
 (function(){
- const side=document.querySelector('.sidebar'),btn=document.getElementById('sidebarToggle'),back=document.getElementById('jawaraNavBackdrop');
+ 'use strict';
+ const side=document.querySelector('.app-shell > .sidebar');
+ const btn=document.getElementById('sidebarToggle');
+ const back=document.getElementById('jawaraNavBackdrop');
  if(!side||!btn||!back)return;
- function setOpen(v){side.classList.toggle('jawara-drawer-open',v);back.classList.toggle('show',v);document.body.classList.toggle('jawara-menu-open',v);btn.setAttribute('aria-expanded',String(v));btn.setAttribute('aria-label',v?'Tutup navigasi':'Buka navigasi');btn.textContent=v?'×':'☰';}
- btn.addEventListener('click',()=>setOpen(!side.classList.contains('jawara-drawer-open')));
- back.addEventListener('click',()=>setOpen(false));
- side.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>setOpen(false)));
- document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false)});
- setOpen(false);
+ function isOpen(){return side.classList.contains('jawara-drawer-open');}
+ function setOpen(open){
+  side.classList.toggle('jawara-drawer-open',!!open);
+  back.classList.toggle('show',!!open);
+  document.body.classList.toggle('jawara-menu-open',!!open);
+  btn.setAttribute('aria-expanded',String(!!open));
+  btn.setAttribute('aria-label',open?'Tutup navigasi':'Buka navigasi');
+  btn.textContent=open?'×':'☰';
+ }
+ btn.addEventListener('click',function(e){e.preventDefault();setOpen(!isOpen());});
+ back.addEventListener('click',function(){setOpen(false);});
+ side.querySelectorAll('nav button').forEach(function(item){item.addEventListener('click',function(){setOpen(false);});});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')setOpen(false);});
+ // Tablet/desktop starts with the familiar sidebar visible; phones start compact.
+ const phone=window.matchMedia('(max-width: 720px)');
+ setOpen(!phone.matches);
+ phone.addEventListener?.('change',function(e){setOpen(!e.matches);});
+ window.jawaraSetSidebarOpen=setOpen;
 })();
 </script>
 <script>
