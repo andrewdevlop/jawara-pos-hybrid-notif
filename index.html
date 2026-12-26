@@ -463,7 +463,7 @@ body>header .brand{
 <div class="kpis"><div class="kpi"><span>Operator Aktif</span><b id="attEmployee">-</b></div><div class="kpi"><span>Status Hari Ini</span><b id="attStatus">Belum Absen</b></div><div class="kpi"><span>Jam Masuk</span><b id="attIn">-</b></div><div class="kpi"><span>Jam Pulang</span><b id="attOut">-</b></div></div><h3>Riwayat Absensi</h3><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Jabatan</th><th>Shift</th><th>Masuk</th><th>Pulang</th></tr></thead><tbody id="attendanceRows"></tbody></table></div></div></section><section id="cfd" class="view"><div class="panel"><div class="row"><div><h2>Customer Facing Display</h2><small class="muted">Pratinjau layar pelanggan untuk pesanan yang sedang berjalan pada perangkat ini.</small></div><span class="spacer"></span><button id="cfdFullscreen" class="primary">Tampilkan Layar Pelanggan</button></div><div id="cfdPreview" class="cfd-preview"><div class="cfd-head"><b>JAWARA</b><span>TERIMA KASIH TELAH MEMESAN</span></div><div id="cfdItems">Belum ada pesanan</div><div class="cfd-total"><span>TOTAL</span><b id="cfdTotal">Rp0</b></div></div><p class="muted">Catatan: tampilan pelanggan ini mengikuti keranjang aktif di browser/perangkat yang sama. Sinkronisasi ke tablet atau layar kedua memerlukan server/jaringan penghubung.</p></div></section>
 <section id="backup" class="view">
 <div class="panel"><h2>Backup & Pemulihan Data</h2><p>Ekspor seluruh menu, transaksi, dan pengeluaran sebagai file JSON. Simpan backup berkala sebagai salinan lokal.</p><p class="muted">Akses backup dan pemulihan menggunakan PIN khusus Backup, bukan PIN Admin. Minta PIN Backup kepada Admin cabang.</p><button id="backupBtn" class="primary">Unduh Backup Lokal</button> <label class="btn secondary">Pulihkan Backup<input id="restore" type="file" accept="application/json" hidden></label><p class="muted">Data transaksi tetap tersimpan lokal pada tablet. Backup cloud mengirim salinan ke Google Drive pusat owner.</p></div>
-<div class="panel" id="mokatCloudBackupPanel" style="border:1px solid #b99a00"><h2>☁️ Backup Google Drive Pusat</h2><p class="muted">Hubungkan tablet cabang ke Google Drive owner. Setiap cabang memakai identitas dan folder terpisah.</p><div class="formgrid"><label>Nama cabang<input id="cloudBranchName" readonly placeholder="Atur nama di Pengaturan > Identitas Cabang"></label><label>ID cabang<input id="cloudBranchId" readonly></label><label>Token akses bersama<input id="cloudToken" type="password" autocomplete="off" placeholder="Token dari Code.gs"></label></div><label style="display:block;margin-top:10px">URL Web App Google Apps Script<input id="cloudEndpoint" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%"></label><div class="row" style="margin-top:12px"><button type="button" id="saveCloudConfig" class="secondary">Simpan Pengaturan</button><button type="button" id="cloudBackupNow" class="primary">Backup Sekarang ke Drive</button><button type="button" id="cloudRestoreNow" class="secondary">Pulihkan Backup dari Drive</button><button type="button" class="secondary" onclick="window.open('./owner.html','_blank')">Buka Dashboard Owner</button><button type="button" id="qrPublishMenu" class="primary">📲 Publikasikan Menu QR</button><button type="button" id="qrFetchOrders" class="primary">🔔 Tarik Pesanan QR</button><button type="button" id="qrPrintTables" class="secondary">Cetak QR Meja</button><span id="cloudBackupStatus" class="muted" aria-live="polite"></span></div><small class="muted">Atur URL dan token pada masing-masing tablet. Menu QR dipublikasikan ke server; pesanan pelanggan masuk sebagai pesanan berjalan dan belum dihitung sebagai omzet sampai dibayar di kasir.</small></div>
+<div class="panel" id="mokatCloudBackupPanel" style="border:1px solid #b99a00"><h2>☁️ Backup Google Drive Pusat</h2><p class="muted">Hubungkan tablet cabang ke Google Drive owner. Setiap cabang memakai identitas dan folder terpisah.</p><div class="formgrid"><label>Nama cabang<input id="cloudBranchName" readonly placeholder="Atur nama di Pengaturan > Identitas Cabang"></label><label>ID cabang<input id="cloudBranchId" readonly></label><label>Token akses bersama<input id="cloudToken" type="password" autocomplete="off" placeholder="Token dari Code.gs"></label></div><label style="display:block;margin-top:10px">URL Web App Google Apps Script<input id="cloudEndpoint" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%"></label><div class="row" style="margin-top:12px"><button type="button" id="saveCloudConfig" class="secondary">Simpan Pengaturan</button><button type="button" id="cloudBackupNow" class="primary">Backup Sekarang ke Drive</button><button type="button" id="jawaraForceBackupNow" class="secondary">Paksa Backup Ulang ke Drive</button><button type="button" id="cloudRestoreNow" class="secondary">Pulihkan Backup dari Drive</button><button type="button" class="secondary" id="ownerDashboardOpen">Buka Dashboard Owner</button><button type="button" id="qrPublishMenu" class="primary">📲 Publikasikan Menu QR</button><button type="button" id="qrFetchOrders" class="primary">🔔 Tarik Pesanan QR</button><button type="button" id="qrPrintTables" class="secondary">Cetak QR Meja</button><span id="cloudBackupStatus" class="muted" aria-live="polite"></span></div><small class="muted">Atur URL dan token pada masing-masing tablet. Menu QR dipublikasikan ke server; pesanan pelanggan masuk sebagai pesanan berjalan dan belum dihitung sebagai omzet sampai dibayar di kasir.</small></div>
 <div class="panel" id="mokatOwnerDashboard"><div class="row"><div><h2>📊 Dashboard Owner — Semua Cabang</h2><small class="muted">Menampilkan data dari backup terakhir masing-masing cabang di Google Drive.</small></div><span class="spacer"></span><button type="button" id="ownerRefresh" class="primary">Muat Laporan</button></div><div class="row" style="margin:12px 0"><label>Dari tanggal<input type="date" id="ownerFrom"></label><label>Sampai tanggal<input type="date" id="ownerTo"></label><button type="button" class="secondary" id="ownerToday">Hari Ini</button><button type="button" class="secondary" id="ownerWeek">7 Hari</button><button type="button" class="secondary" id="ownerMonth">Bulan Ini</button></div><div class="kpis"><div class="kpi"><span>Total Omzet</span><b id="ownerRevenue">Rp0</b></div><div class="kpi"><span>Total Resi</span><b id="ownerReceipts">0</b></div><div class="kpi"><span>Pengembalian</span><b id="ownerRefunds">Rp0</b></div><div class="kpi"><span>Transaksi Batal</span><b id="ownerCancels">0</b></div><div class="kpi"><span>Pengeluaran</span><b id="ownerExpenses">Rp0</b></div><div class="kpi"><span>Kas Masuk</span><b id="ownerCashIn">Rp0</b></div><div class="kpi"><span>Kas Keluar</span><b id="ownerCashOut">Rp0</b></div></div><h3>Rincian per Cabang</h3><div class="tablewrap"><table><thead><tr><th>Cabang</th><th>Omzet</th><th>Resi</th><th>Pengembalian</th><th>Batal</th><th>Pengeluaran</th><th>Backup Terakhir</th></tr></thead><tbody id="ownerBranchRows"><tr><td colspan="7">Belum memuat data.</td></tr></tbody></table></div><h3>Rincian Metode Pembayaran Gabungan</h3><div class="tablewrap"><table><thead><tr><th>Metode</th><th>Jumlah Resi</th><th>Total</th></tr></thead><tbody id="ownerPaymentRows"><tr><td colspan="3">Belum ada data.</td></tr></tbody></table></div><p id="ownerDashboardStatus" class="muted" aria-live="polite">Masukkan URL dan token, lalu muat laporan.</p></div>
 </section>
 </main></div><div id="staffLogin" class="login-screen"><div class="login-card">
@@ -476,6 +476,10 @@ body>header .brand{
 const DEFAULT_MENU=[{"category":"Makanan","name":"Sate Kambing Murni 10 tusuk","price":69000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-01"},{"category":"Makanan","name":"Sate Kambing Murni 5 tusuk","price":39000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-02"},{"category":"Makanan","name":"Sate Kambing Campur 10 tusuk","price":67000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-03"},{"category":"Makanan","name":"Sate Kambing Campur 5 tusuk","price":37000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-04"},{"category":"Makanan","name":"Sate Ayam 10 tusuk","price":43000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-05"},{"category":"Makanan","name":"Sate Ayam 5 tusuk","price":24000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-06"},{"category":"Makanan","name":"Sate Sapi 10 tusuk","price":71000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-07"},{"category":"Makanan","name":"Sate Sapi 5 tusuk","price":40000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-08"},{"category":"Makanan","name":"Sate Kambing Ati 10 tusuk","price":65000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-09"},{"category":"Makanan","name":"Sate Kambing Ati 5 tusuk","price":37000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-10"},{"category":"Makanan","name":"Tongseng Kambing","price":49000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-11"},{"category":"Makanan","name":"Tongseng Gule","price":51000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-12"},{"category":"Makanan","name":"Tongseng Tengkleng","price":55000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-13"},{"category":"Makanan","name":"Tongseng Ayam","price":45000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-14"},{"category":"Makanan","name":"Tongseng Sapi","price":47000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-15"},{"category":"Makanan","name":"Sop Kambing","price":49000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-16"},{"category":"Makanan","name":"Tengkleng Kambing","price":55000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-17"},{"category":"Makanan","name":"Sop Iga Sapi","price":57000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-18"},{"category":"Makanan","name":"Sop Ayam","price":47000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-19"},{"category":"Makanan","name":"Soto Daging","price":29000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-20"},{"category":"Makanan","name":"Soto Ayam","price":27000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-21"},{"category":"Makanan","name":"Nasi Putih","price":9000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-23"},{"category":"Makanan","name":"Nasi Goreng Kambing","price":40000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-27"},{"category":"Makanan","name":"Nasi Goreng Ayam","price":37000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-28"},{"category":"Makanan","name":"Nasi Goreng Sapi","price":40000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MKN-29"},{"category":"Snack","name":"Kerupuk Putih Kampung","price":3000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"SNK-01"},{"category":"Snack","name":"Telur Mata Sapi / Dadar","price":8000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"SNK-03"},{"category":"Minuman","name":"Alpukat","price":18000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MNM-01"},{"category":"Minuman","name":"Melon","price":18000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MNM-02"},{"category":"Minuman","name":"Buah Naga","price":18000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MNM-03"},{"category":"Minuman","name":"Jambu Merah","price":18000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MNM-04"},{"category":"Minuman","name":"Sirsak","price":18000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MNM-06"},{"category":"Minuman","name":"Wortel","price":15000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MNM-07"},{"category":"Minuman","name":"Timun","price":15000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MNM-08"},{"category":"Minuman","name":"Teh Tawar Panas","price":4000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MNM-10"},{"category":"Minuman","name":"Es Teh Tawar","price":6000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MNM-11"},{"category":"Minuman","name":"Teh Manis Panas","price":8000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MNM-12"},{"category":"Minuman","name":"Es Teh Manis","price":10000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MNM-13"},{"category":"Minuman","name":"Jeruk Panas","price":15000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MNM-14"},{"category":"Minuman","name":"Es Jeruk","price":17000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MNM-15"},{"category":"Minuman","name":"Jeruk Nipis Panas","price":17000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MNM-16"},{"category":"Minuman","name":"Es Jeruk Nipis","price":19000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MNM-17"},{"category":"Minuman","name":"Lemon Tea Panas","price":17000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MNM-18"},{"category":"Minuman","name":"Es Lemon Tea","price":19000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MNM-19"},{"category":"Minuman","name":"Es Tebu Murni","price":15000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MNM-20"},{"category":"Minuman","name":"Susu Putih Panas","price":9000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MNM-24"},{"category":"Minuman","name":"Air Mineral","price":9000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MNM-25"},{"category":"Minuman","name":"Teh Botol / Fruit Tea","price":9000,"hpp":null,"stock":null,"minStock":null,"hppStatus":"","recipeNote":"","code":"MNM-26"}];
 const money=n=>'Rp'+Number(n||0).toLocaleString('id-ID'), today=()=>new Date().toLocaleDateString('en-CA');
 let db=JSON.parse(localStorage.getItem('jawara_pos_v1')||'null')||{menu:DEFAULT_MENU,sales:[],expenses:[],pending:[],staff:{name:'Bar',shift:'Shift 1 (08:00 - 17:00)',hours:''},deletePin:'',logo:'logo-mokat.png',branchName:'Jawara Restaurant & Cafe'},cart={},cat='Semua',editing=null,currentOrderId=null,menuPhotoData='';
+// Defensive database shape: reports and checkout must never assume sales exists.
+if(!Array.isArray(db.sales))db.sales=Array.isArray(db.sales?.items)?db.sales.items:[];
+if(!Array.isArray(db.expenses))db.expenses=[];
+
 /* Restore built-in drink catalog if prior local browser data contains an empty/missing menu. */
 if(!Array.isArray(db.menu)) db.menu=[];
 // Pulihkan katalog jika data lokal kosong/rusak, tanpa menghapus menu tambahan yang valid.
@@ -2672,14 +2676,14 @@ const navStock=document.querySelector('nav [data-tab="stock"]');navStock?.addEve
  // Backup penjualan otomatis bertahap: hanya transaksi baru/berubah dikirim.
  const JAWARA_SALES_SYNC_KEY='jawara_sales_sync_hashes_v1';
  function jawaraSalesFingerprint(x){let v='';try{v=JSON.stringify(x);}catch(_){v=String(x);}let h=2166136261;for(let i=0;i<v.length;i++){h^=v.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+':'+v.length;}
- function jawaraSyncChangedSales(){
+ function jawaraSyncChangedSales(force=false){
   if(!navigator.onLine){setCloudStatus('Offline — backup otomatis menunggu koneksi internet.');return;}
   const c=validConfig();if(!c||!Array.isArray(db.sales))return;
   let hashes={};try{hashes=JSON.parse(localStorage.getItem(JAWARA_SALES_SYNC_KEY)||'{}')||{};}catch(_){}
   const changed=[];
   db.sales.forEach((sale,i)=>{
-   const id=String(sale.id||sale.transactionId||sale.receiptNo||sale.invoice||'').trim();if(!id)return;
-   const fp=jawaraSalesFingerprint(sale);if(hashes[id]!==fp)changed.push({sale, id, fp});
+   const id=String(sale.id||sale.transactionId||sale.receiptNo||sale.invoice||((sale.date||'')+'_'+(sale.time||'')+'_'+i)).trim();
+   const fp=jawaraSalesFingerprint(sale);if(force||hashes[id]!==fp)changed.push({sale, id, fp});
   });
   if(!changed.length){const t=localStorage.getItem('jawara_sales_last_sync_at');if(t)setCloudStatus('Backup terakhir: '+new Date(t).toLocaleTimeString('id-ID')+' — tidak ada transaksi baru/berubah.');return;}
   const payload={action:'syncSales',token:c.token,branchId:branchId(),sales:changed.map(x=>x.sale)};
@@ -2688,6 +2692,8 @@ const navStock=document.querySelector('nav [data-tab="stock"]');navStock?.addEve
    .then(()=>{changed.forEach(x=>{hashes[x.id]=x.fp;});localStorage.setItem(JAWARA_SALES_SYNC_KEY,JSON.stringify(hashes));const at=new Date().toISOString();localStorage.setItem('jawara_sales_last_sync_at',at);setCloudStatus('Backup terakhir: '+new Date(at).toLocaleTimeString('id-ID')+' — '+changed.length+' transaksi dikirim.');})
    .catch(()=>setCloudStatus('Backup tertunda — koneksi bermasalah. Akan dicoba lagi saat online.'));
  }
+ const forceBackupBtn=document.getElementById('jawaraForceBackupNow');
+ if(forceBackupBtn)forceBackupBtn.addEventListener('click',()=>{if(!navigator.onLine){setCloudStatus('Tidak ada koneksi internet. Backup paksa menunggu online.');return;}if(typeof authorize==='function'&&!authorize())return;try{localStorage.removeItem(JAWARA_SALES_SYNC_KEY);}catch(_){}setCloudStatus('Backup paksa: semua transaksi lokal sedang dikirim ulang ke Drive...');jawaraSyncChangedSales(true);});
  window.addEventListener('online',()=>jawaraSyncChangedSales());
  setTimeout(jawaraSyncChangedSales,15000);setInterval(jawaraSyncChangedSales,300000);
 
@@ -3366,7 +3372,7 @@ const accounts=[
 const readAccounts=()=>{let saved={};try{saved=JSON.parse(localStorage.getItem(ACCKEY)||'{}')||{};}catch(_){};const out={};accounts.forEach(a=>out[a.key]=/^\d{4,}$/.test(String(saved[a.key]||''))?String(saved[a.key]):a.pin);return out;};
 let pins=readAccounts();
 const savePins=()=>localStorage.setItem(ACCKEY,JSON.stringify(pins));
-function current(){try{return JSON.parse(localStorage.getItem(DBKEY)||'{}')||{};}catch(_){return {};}}
+function current(){try{const data=JSON.parse(localStorage.getItem(DBKEY)||'{}')||{};const sales=data?.sales||{};if(Array.isArray(sales))data.sales=sales;else if(sales&&typeof sales==='object'){data.sales=Object.keys(sales).flatMap(tanggal=>{const list=sales[tanggal]||[];return Array.isArray(list)?list.filter(Boolean).map(x=>({...x,date:x.date||tanggal})):list&&typeof list==='object'?[{...list,date:list.date||tanggal}]:[];});}else data.sales=[];if(!Array.isArray(data.expenses))data.expenses=[];return data;}catch(_){return {sales:[],expenses:[]};}}
 function role(){const s=current().staff||{};return String(s.accessRole||s.role||'').trim().toLowerCase();}
 function allowed(){let elevated=0;try{elevated=Number(sessionStorage.getItem('jawara_it_manager_unlock_until')||0);}catch(_){}return role()==='it'||role()==='manager'||elevated>Date.now();}
 function accountForPin(pin){return accounts.find(a=>pins[a.key]===String(pin));}
@@ -3428,12 +3434,40 @@ function backupPinReminder(){const panel=$('backupPinSettings');if(!panel||$('ja
  function accessButtons(){refreshAccess();backupPinReminder();}
 window.jawaraCanManage=allowed;window.authorize=()=>{if(allowed())return true;alert('Akses hanya untuk IT atau Manager. Masukkan PIN IT/Manager.');return false;};
 // Ensure restore never replaces the active login identity or account PIN vault.
-function restoreSalesOnly(incoming){if(!incoming||typeof incoming!=='object')throw new Error('Backup tidak valid.');if(!incoming.sales)incoming.sales={};let rows=Array.isArray(incoming.sales)?incoming.sales:(typeof incoming.sales==='object'?Object.entries(incoming.sales).flatMap(([date,v])=>Array.isArray(v)?v.map(x=>({...x,date:x.date||date})):v&&typeof v==='object'?[{...v,date:v.date||date}]:[]):[]);const live=current();if(rows.length||Array.isArray(incoming.sales))live.sales=rows;else if(!Array.isArray(live.sales))live.sales=[];const cfg=incoming._jawaraCloudConfig;if(cfg&&cfg.endpoint){localStorage.setItem(CFGKEY,JSON.stringify({endpoint:String(cfg.endpoint),token:String(cfg.token||'')}));if($('cloudEndpoint'))$('cloudEndpoint').value=cfg.endpoint;if($('cloudToken'))$('cloudToken').value=cfg.token||'';}live._hybridUpdatedAt=Date.now();const encoded=JSON.stringify(live);localStorage.setItem(DBKEY,encoded);try{if(typeof db!=='undefined')Object.assign(db,live);}catch(_){}return live;}
+function restoreSalesOnly(incoming){
+ if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw new Error('Backup tidak valid.');
+ const data=incoming;
+ const sales=data?.sales||{};
+ let rows=[];
+ if(Array.isArray(sales))rows=sales.filter(x=>x&&typeof x==='object'&&!Array.isArray(x));
+ else if(sales&&typeof sales==='object'){
+  for(const tanggal of Object.keys(sales)){
+   const list=sales[tanggal]||[];
+   if(Array.isArray(list))list.forEach(x=>{if(x&&typeof x==='object')rows.push({...x,date:x.date||tanggal});});
+   else if(list&&typeof list==='object')rows.push({...list,date:list.date||tanggal});
+  }
+ }
+ const live=current();
+ if(!Array.isArray(live.sales))live.sales=[];
+ // Empty or missing sales in a backup is not authoritative: retain this tablet's existing sales.
+ if(rows.length)live.sales=rows;
+ const cfg=data._jawaraCloudConfig;
+ if(cfg&&typeof cfg.endpoint==='string'&&/^https:\/\/script\.google\.com\/macros\/s\//.test(cfg.endpoint)){
+  const safeCfg={endpoint:cfg.endpoint,token:String(cfg.token||'')};
+  localStorage.setItem(CFGKEY,JSON.stringify(safeCfg));
+  if($('cloudEndpoint'))$('cloudEndpoint').value=safeCfg.endpoint;
+  if($('cloudToken'))$('cloudToken').value=safeCfg.token;
+ }
+ live._hybridUpdatedAt=Date.now();
+ localStorage.setItem(DBKEY,JSON.stringify(live));
+ try{if(typeof db!=='undefined'){db.sales=live.sales;db._hybridUpdatedAt=live._hybridUpdatedAt;}}catch(_){}
+ return {data:live,restoredCount:rows.length};
+}
 // Local JSON restore: replace data but preserve currently logged-in account.
 const restoreInput=$('restore');if(restoreInput)restoreInput.addEventListener('change',e=>{
  const file=e.target.files?.[0];if(!file)return;e.stopImmediatePropagation();e.preventDefault();
  if(!allowed()&&!pinPrompt()){e.target.value='';return;}
- const reader=new FileReader();reader.onload=()=>{try{const x=JSON.parse(reader.result);if(!x.sales)x.sales={};if(!Array.isArray(x.sales)&&typeof x.sales==='object')x.sales=Object.entries(x.sales).flatMap(([date,v])=>Array.isArray(v)?v.map(z=>({...z,date:z.date||date})):v&&typeof v==='object'?[{...v,date:v.date||date}]:[]);if(!Array.isArray(x.sales))x.sales=[];const cfg=x._jawaraCloudConfig;if(cfg&&cfg.endpoint&&cfg.token){localStorage.setItem(CFGKEY,JSON.stringify(cfg));if($('cloudEndpoint'))$('cloudEndpoint').value=cfg.endpoint;if($('cloudToken'))$('cloudToken').value=cfg.token;}restoreSalesOnly(x);if(typeof report==='function')report();if(typeof expenses==='function')expenses();if(typeof renderCashFund==='function')renderCashFund();alert('Restore selesai: hanya Sales dan URL/token Web App yang dipulihkan. Menu, foto, PIN, dan pengaturan lokal tetap aman.');}catch(err){alert('Restore gagal: '+err.message);}finally{e.target.value='';}};reader.readAsText(file);
+ const reader=new FileReader();reader.onload=()=>{try{const x=JSON.parse(reader.result);const result=restoreSalesOnly(x);if(!result.restoredCount)throw new Error('Backup tidak berisi transaksi Sales yang valid. Data lokal tetap dipertahankan.');if(typeof report==='function')report();if(typeof expenses==='function')expenses();if(typeof renderCashFund==='function')renderCashFund();alert('Restore selesai: hanya Sales dan URL/token Web App yang dipulihkan. Menu, foto, PIN, dan pengaturan lokal tetap aman.');}catch(err){alert('Restore gagal: '+err.message);}finally{e.target.value='';}};reader.readAsText(file);
 },true);
 // Cloud backup uses one global branch snapshot. Push automatically after local writes while online.
 function cloudConfig(){try{return JSON.parse(localStorage.getItem(CFGKEY)||'{}')||{};}catch(_){return {};}}
@@ -3446,13 +3480,23 @@ function queuePush(){clearTimeout(syncTimer);syncTimer=setTimeout(cloudPush,5000
 // Observe the canonical database key without changing the POS save() implementation.
 try{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){const result=original.call(this,k,v);if(this===localStorage&&k===DBKEY)queuePush();return result;};}catch(_){}
 // JSONP pull so Apps Script can be read cross-origin. Never replace the current staff identity.
-function cloudPull(){const c=cloudConfig();if(!navigator.onLine||!c.endpoint||!c.token)return;
- const cb='jawaraHybridSync_'+Date.now(),script=document.createElement('script'),url=c.endpoint+'?action=restoreLatest&token='+encodeURIComponent(c.token)+'&branchId=jawara-global&callback='+cb;
+function cloudPull(){
+ const c=cloudConfig();if(!navigator.onLine||!c.endpoint||!c.token)return;
+ const cb='jawaraHybridSync_'+Date.now(),script=document.createElement('script');
+ const url=c.endpoint+'?action=restoreLatest&token='+encodeURIComponent(c.token)+'&branchId=jawara-global&callback='+cb;
  const timer=setTimeout(clean,15000);function clean(){clearTimeout(timer);delete window[cb];script.remove();}
- window[cb]=res=>{clean();try{const remote=res?.backup?.data||res?.data?.data||res?.payload?.data||res?.data;if(!res?.ok||!remote||!remote.menu||!remote.sales)return;
-  const local=current(),localStamp=Number(local._hybridUpdatedAt||0),remoteStamp=Number(remote._hybridUpdatedAt||res?.backedUpAt&&Date.parse(res.backedUpAt)||0);
-  if(remoteStamp<=localStamp||!Array.isArray(remote.sales))return;
-  local.sales=remote.sales;local._hybridUpdatedAt=remoteStamp;localStorage.setItem(DBKEY,JSON.stringify(local));try{if(typeof db!=='undefined')db.sales=remote.sales;if(typeof report==='function')report();if(typeof expenses==='function')expenses();if(typeof renderCashFund==='function')renderCashFund();}catch(_){}
+ window[cb]=res=>{clean();try{
+  const remote=res?.backup?.data||res?.data?.data||res?.payload?.data||res?.data;
+  if(!res||res.ok===false||!remote||typeof remote!=='object')return;
+  const sales=remote?.sales||{};
+  const rows=Array.isArray(sales)?sales:(sales&&typeof sales==='object'?Object.keys(sales).flatMap(tanggal=>{const list=sales[tanggal]||[];return Array.isArray(list)?list.filter(x=>x&&typeof x==='object').map(x=>({...x,date:x.date||tanggal})):list&&typeof list==='object'?[{...list,date:list.date||tanggal}]:[];}):[]);
+  if(!rows.length)return; // Drive empty/invalid: keep local dashboard and sales untouched.
+  const local=current();if(!Array.isArray(local.sales))local.sales=[];
+  const localById=new Map(local.sales.map(x=>[String(x.id||x.transactionId||x.receiptNo||''),x]));
+  rows.forEach(x=>{const id=String(x.id||x.transactionId||x.receiptNo||'');if(!id)return;const old=localById.get(id);if(!old||Number(Date.parse(x.updatedAt||x.revisedAt||x.createdAt||'')||0)>=Number(Date.parse(old.updatedAt||old.revisedAt||old.createdAt||'')||0))localById.set(id,x);});
+  const merged=Array.from(localById.values());if(merged.length)local.sales=merged;
+  local._hybridUpdatedAt=Date.now();localStorage.setItem(DBKEY,JSON.stringify(local));
+  try{if(typeof db!=='undefined')db.sales=local.sales;if(typeof report==='function')report();if(typeof expenses==='function')expenses();if(typeof renderCashFund==='function')renderCashFund();}catch(_){}
  }catch(err){console.warn('Hybrid pull:',err);}};
  script.onerror=clean;script.src=url;document.head.appendChild(script);
 }
@@ -3466,8 +3510,19 @@ $('cloudRestoreNow')?.addEventListener('click',e=>{e.stopImmediatePropagation();
 window.addEventListener('online',queuePush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudPull();});
 setInterval(()=>{if(document.visibilityState==='visible')cloudPull();},30000);
  setTimeout(()=>{if(navigator.onLine)cloudPush();},5000);
+// Dashboard Owner is rendered as an in-page modal; no route or separate deployment is required.
+function installOwnerModal(){
+ const panel=$('mokatOwnerDashboard'),open=$('ownerDashboardOpen');if(!panel||!open||$('jawaraOwnerModal'))return;
+ const overlay=document.createElement('div');overlay.id='jawaraOwnerModal';overlay.style.cssText='display:none;position:fixed;inset:0;z-index:2147482000;background:#0009;padding:12px;overflow:auto;';
+ const shell=document.createElement('div');shell.style.cssText='max-width:1200px;margin:20px auto;background:var(--panel,#fff);color:inherit;border-radius:14px;padding:14px;max-height:calc(100vh - 40px);overflow:auto;';
+ const close=document.createElement('button');close.type='button';close.className='secondary';close.textContent='Tutup Dashboard Owner';close.style.cssText='display:block;margin:0 0 12px auto;';
+ const parent=panel.parentElement;const next=panel.nextSibling;parent.removeChild(panel);shell.append(close,panel);overlay.appendChild(shell);document.body.appendChild(overlay);
+ const hide=()=>{overlay.style.display='none';};close.addEventListener('click',hide);overlay.addEventListener('click',e=>{if(e.target===overlay)hide();});
+ open.addEventListener('click',()=>{overlay.style.display='block';setTimeout(()=>panel.querySelector('#ownerRefresh')?.click(),80);});
+ window.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
+}
 // The quick floating backup bypassed access control in the old build; remove it permanently.
-function boot(){setupLogin();installPinSettings();accessButtons();const sel=$('adminRoleSelect');if(sel&&$('adminUsername'))$('adminUsername').value=sel.value.toLowerCase();
+function boot(){setupLogin();installPinSettings();accessButtons();installOwnerModal();const sel=$('adminRoleSelect');if(sel&&$('adminUsername'))$('adminUsername').value=sel.value.toLowerCase();
  const oldLogout=$('logoutStaff');if(oldLogout)oldLogout.onclick=()=>{if(confirm('Keluar dari akun dan kembali ke login?')){const d=current();d.staff={};localStorage.setItem(DBKEY,JSON.stringify(d));$('staffLogin').style.display='flex';document.body.classList.add('login-open');$('adminPin').value='';refreshAccess();}};
  refreshAccess();
  // Existing DB is global per browser profile; account switching does not create separate data stores.
@@ -3632,6 +3687,8 @@ jawaraPlayQrSound=function(){var p=jawaraQrPrefs();if(!p.enabled)return;var t=p.
  function currentMenuEmpty(){const d=liveDB();return !Array.isArray(d.menu)||d.menu.length===0}
  function applyRestore(raw,mode){
   const incoming=normalizeIncoming(raw),local=liveDB();
+  const incomingSales=incoming?.sales||{};
+  const incomingRows=Array.isArray(incomingSales)?incomingSales:(incomingSales&&typeof incomingSales==='object'?Object.keys(incomingSales).flatMap(tanggal=>{const list=incomingSales[tanggal]||[];return Array.isArray(list)?list.filter(x=>x&&typeof x==='object').map(x=>({...x,date:x.date||tanggal})):list&&typeof list==='object'?[{...list,date:list.date||tanggal}]:[];}):[]);
   if(!Array.isArray(local.sales))local.sales=normalizeSales(local.sales);
   if(!Array.isArray(local.expenses))local.expenses=[];
   if(!Array.isArray(local.menu))local.menu=[];
@@ -3641,7 +3698,7 @@ jawaraPlayQrSound=function(){var p=jawaraQrPrefs();if(!p.enabled)return;var t=p.
   }else{
    // Safe Sales-only restore. An empty local catalog may be repaired from the backup,
    // but an existing catalog and its photographs are never overwritten.
-   local.sales=incoming.sales;
+   if(incomingRows.length)local.sales=incomingRows; // Missing/empty Sales from Drive must never erase local transactions.
    if(currentMenuEmpty()&&incoming.menu.length){local.menu=incoming.menu; if(incoming.categories)local.categories=incoming.categories;}
    if(incoming._jawaraCloudConfig)saveConfigFromBackup(incoming._jawaraCloudConfig);
   }
@@ -3843,10 +3900,7 @@ function pdfReport(){const d=reportData(),esc=x=>String(x??'').replace(/[&<>"']/
 }
 document.addEventListener('click',e=>{const csv=e.target.closest('#jawaraDownloadReport'),pdf=e.target.closest('#jawaraDownloadPDF');if(csv){e.preventDefault();e.stopImmediatePropagation();try{csvReport()}catch(err){alert('Download Laporan gagal: '+err.message)}}if(pdf){e.preventDefault();e.stopImmediatePropagation();try{pdfReport()}catch(err){alert('Download PDF gagal: '+err.message)}}},true);
 
-// E. Ensure empty/whitespace search always shows all catalog items.
-function fixSearch(){const input=$('search');if(!input)return;let box=$('jawaraSearchActions');if(!box){box=document.createElement('div');box.id='jawaraSearchActions';box.style.cssText='display:flex;gap:7px;flex-wrap:wrap;margin:6px 0';box.innerHTML='<button type="button" id="jawaraSearchClear" class="secondary">X / Hapus Filter</button><button type="button" id="jawaraSearchAll" class="secondary">Tampilkan Semua Menu</button>';input.parentElement.appendChild(box);const clear=()=>{input.value='';try{if(typeof cat!=='undefined')cat='Semua'}catch(_){};if(typeof renderCats==='function')renderCats();if(typeof renderProducts==='function')renderProducts()};$('jawaraSearchClear').onclick=clear;$('jawaraSearchAll').onclick=clear;}if(!input.value.trim()){input.value='';if(typeof renderProducts==='function')renderProducts()}}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fixSearch);else fixSearch();
-
+// Search UI remains the native single search/category/grid interface.
 // F. Compress uploaded menu photos to ~100KB before they enter localStorage.
 document.addEventListener('change',e=>{const input=e.target;if(!(input instanceof HTMLInputElement)||input.type!=='file'||!input.accept.includes('image'))return;const f=input.files?.[0];if(!f||f.size<=100*1024)return;const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{let w=img.width,h=img.height,scale=Math.min(1,1200/Math.max(w,h));w=Math.round(w*scale);h=Math.round(h*scale);const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,w,h);let q=.82,data=c.toDataURL('image/jpeg',q);while(data.length>132000&&q>.3){q-=.07;data=c.toDataURL('image/jpeg',q)}if(data.length>136000){w=Math.round(w*.75);h=Math.round(h*.75);c.width=w;c.height=h;ctx.drawImage(img,0,0,w,h);data=c.toDataURL('image/jpeg',.38)}window.menuPhotoData=data;if($('menuPhotoPreview'))$('menuPhotoPreview').src=data;};img.src=reader.result};reader.readAsDataURL(f)},true);
 // Closing range daily breakdown + explicit cashier close confirmation.
