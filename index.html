@@ -567,8 +567,22 @@ function menuForCartKey(key){let p=cartParts(key);return db.menu.find(m=>m.name=
 function needsTemperature(m){let n=(m.name||'').toLowerCase();return (m.category||'').toLowerCase()==='coffee'||n==='jeruk'||n==='teh tawar es'||n==='teh tawar hot'}
 function displayMenuName(m){return /^teh tawar (es|hot)$/i.test(m.name)?'Teh Tawar':m.name}
 function total(){return Object.entries(cart).reduce((a,[k,q])=>a+(menuForCartKey(k)?.price||0)*q,0)}
-function renderCats(){let cs=['Semua',...new Set([...(db.categories||[]),...db.menu.map(m=>m.category)])];$('cats').innerHTML=cs.map(c=>`<button class="${cat===c?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;renderCats();renderProducts()})}
-function renderProducts(){let q=$('search').value.toLowerCase();let a=db.menu.filter(m=>{if(/^teh tawar hot$/i.test(m.name))return false;let label=displayMenuName(m);return (cat==='Semua'||m.category===cat)&&label.toLowerCase().includes(q)});$('products').innerHTML=a.map(m=>`<button class="product" data-add="${esc(m.name)}"><img class="prodphoto" src="${m.photo||''}" onerror="this.style.display='none'" alt=""><span class="prodmeta"><b>${esc(displayMenuName(m))}</b>${m.code?`<small class="muted">${esc(m.code)}</small>`:''}<span class="price">${Number(m.price||0)>0?money(m.price):'Harga belum diisi'}</span>${needsTemperature(m)?'<small class="muted">Pilih Ice / Hot</small>':''}</span></button>`).join('');document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{let m=db.menu.find(x=>x.name===b.dataset.add);if(!m)return;if(!(Number(m.price)>0))return alert('Harga jual menu ini belum diisi. Silakan atur melalui tab Menu terlebih dahulu.');let variant='';if(needsTemperature(m)){let answer=prompt('Pilih suhu untuk '+displayMenuName(m)+': ketik ICE atau HOT','ICE');if(answer===null)return;variant=answer.trim().toUpperCase();if(!['ICE','HOT'].includes(variant))return alert('Pilihan hanya ICE atau HOT.');if(/^teh tawar (es|hot)$/i.test(m.name)){let target=variant==='ICE'?'Teh Tawar Es':'Teh Tawar Hot';m=db.menu.find(x=>x.name.toLowerCase()===target.toLowerCase())||m;}}let key=m.name+(variant?'|||'+variant:'');cart[key]=(cart[key]||0)+1;renderCart()})}
+function jawaraNormalizeCategory(m){
+ const raw=String(m?.category||'').trim().toUpperCase(),code=String(m?.code||m?.menuCode||'').trim().toUpperCase();
+ const token=(raw+' '+code).replace(/[^A-Z0-9]+/g,' ');
+ if(/(^|\s)MKN(\s|$)/.test(token)||/MAKANAN|FOOD/.test(token))return 'Makanan';
+ if(/(^|\s)SNK(\s|$)/.test(token)||/SNACK/.test(token))return 'Snack';
+ if(/(^|\s)MNM(\s|$)/.test(token)||/MINUMAN|DRINK|BEVERAGE/.test(token))return 'Minuman';
+ const n=String(m?.name||'').toLowerCase();
+ if(/sate|soto|tongseng|nasi|ayam|daging|sop|soup|bakso|mie|mi |kwetiau|ikan|telur|sayur/.test(n))return 'Makanan';
+ if(/kerupuk|emping|kentang goreng|singkong|risol|gorengan|snack|cemilan|keripik/.test(n))return 'Snack';
+ if(/kopi|teh|jus|juice|susu|matcha|cok|choco|cokelat|air mineral|es |wedang|lemon|syrup|soda|milk|latte|americano|cappuccino/.test(n))return 'Minuman';
+ return 'Makanan';
+}
+function jawaraNormalizeMenuCategories(){(Array.isArray(db.menu)?db.menu:[]).forEach(m=>{if(m&&typeof m==='object')m.category=jawaraNormalizeCategory(m)});}
+jawaraNormalizeMenuCategories();
+function renderCats(){const cs=['Semua','Makanan','Snack','Minuman'];$('cats').innerHTML=cs.map(c=>`<button class="${cat===c?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');document.querySelectorAll('#cats [data-cat]').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;renderCats();renderProducts()})}
+function renderProducts(){jawaraNormalizeMenuCategories();let q=String($('search')?.value||'').trim().toLocaleLowerCase('id-ID');let a=db.menu.filter(m=>{if(/^teh tawar hot$/i.test(m.name))return false;let label=displayMenuName(m);return (cat==='Semua'||jawaraNormalizeCategory(m)===cat)&&label.toLocaleLowerCase('id-ID').includes(q)});$('products').innerHTML=a.map(m=>`<button class="product" data-add="${esc(m.name)}"><img class="prodphoto" src="${m.photo||''}" onerror="this.style.display='none'" alt=""><span class="prodmeta"><b>${esc(displayMenuName(m))}</b>${m.code?`<small class="muted">${esc(m.code)}</small>`:''}<span class="price">${Number(m.price||0)>0?money(m.price):'Harga belum diisi'}</span>${needsTemperature(m)?'<small class="muted">Pilih Ice / Hot</small>':''}</span></button>`).join('');document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{let m=db.menu.find(x=>x.name===b.dataset.add);if(!m)return;if(!(Number(m.price)>0))return alert('Harga jual menu ini belum diisi. Silakan atur melalui tab Menu terlebih dahulu.');let variant='';if(needsTemperature(m)){let answer=prompt('Pilih suhu untuk '+displayMenuName(m)+': ketik ICE atau HOT','ICE');if(answer===null)return;variant=answer.trim().toUpperCase();if(!['ICE','HOT'].includes(variant))return alert('Pilihan hanya ICE atau HOT.');if(/^teh tawar (es|hot)$/i.test(m.name)){let target=variant==='ICE'?'Teh Tawar Es':'Teh Tawar Hot';m=db.menu.find(x=>x.name.toLowerCase()===target.toLowerCase())||m;}}let key=m.name+(variant?'|||'+variant:'');cart[key]=(cart[key]||0)+1;renderCart()})}
 function renderCart(){$('cart').innerHTML=Object.entries(cart).map(([key,q])=>{let m=menuForCartKey(key),p=cartParts(key);let label=displayMenuName(m)+(p.variant?' ('+p.variant+')':'');return `<div class="cartline"><div><b>${esc(label)}</b><br><small>${money(m.price)} × ${q}</small></div><div class="qty"><button data-minus="${esc(key)}">−</button>${q}<button data-plus="${esc(key)}">+</button><button class="danger" data-remove="${esc(key)}" title="Hapus dengan PIN">✕</button></div><b>${money(m.price*q)}</b></div>`}).join('')||'<p class="muted">Belum ada menu dipilih.</p>';$('total').textContent=money(total());if($('cfdItems')&&typeof customerDisplayRender==='function')customerDisplayRender();document.querySelectorAll('[data-plus]').forEach(b=>b.onclick=()=>{cart[b.dataset.plus]++;renderCart()});document.querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>{let n=b.dataset.minus,m=menuForCartKey(n),parts=cartParts(n);if(!Array.isArray(db.voidLogs))db.voidLogs=[];db.voidLogs.push({id:'VOID-ITEM-'+Date.now(),type:'VOID_ITEM',date:today(),time:new Date().toLocaleTimeString('id-ID'),saleId:currentOrderId||'DRAFT',itemName:(m?.name||parts.baseName)+(parts.variant?' ('+parts.variant+')':''),qty:1,amount:Number(m?.price||0),cashier:db.staff?.name||'Karyawan',shift:db.staff?.shift||'',reason:'Jumlah item dikurangi sebelum pembayaran'});if(--cart[n]<=0)delete cart[n];save();renderCart()});document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{let pin=prompt('Masukkan PIN dari Andre untuk menghapus item:');if(pin===null)return;if(pin!==db.deletePin)return alert('PIN salah. Item tidak dihapus.');const key=b.dataset.remove,q=Number(cart[key]||0),m=menuForCartKey(key),parts=cartParts(key);if(!Array.isArray(db.voidLogs))db.voidLogs=[];db.voidLogs.push({id:'VOID-ITEM-'+Date.now(),type:'VOID_ITEM',date:today(),time:new Date().toLocaleTimeString('id-ID'),saleId:currentOrderId||'DRAFT',itemName:(m?.name||parts.baseName)+(parts.variant?' ('+parts.variant+')':''),qty:q,amount:Number(m?.price||0)*q,cashier:db.staff?.name||'Karyawan',shift:db.staff?.shift||'',reason:'Item dihapus dari pesanan sebelum pembayaran'});save();delete cart[key];renderCart()});change()}
 function change(){$('change').textContent=money(Math.max(0,Number($('cash').value||0)-total()))}
 function printerProfile(){let id=db.printer?.profile||'rongta';if(id==='rongta')return{id:'rongta',name:'Xprinter X58BT II / RPP02N',model:'X58BT II',protocol:'ESC/POS',width:58,mode:db.printer?.mode||'spp',mac:db.printer?.mac||'66:22:E6:B7:F6:25'};if(id==='gprinter')return{id:'gprinter',name:'GPrinter A280',model:'A280',protocol:'ESC/POS',width:58,mode:db.printer?.mode||'spp',mac:db.printer?.mac||''};return{id:'eppos',name:'EPPOS EP58M',model:'EP58M',protocol:'ESC/POS',width:58,mode:db.printer?.mode||'spp',mac:db.printer?.mac||''}}
@@ -1181,7 +1195,7 @@ function printBill(){let items=draftItems(); let subtotal=baseTotal();window.sub
 function checkout(){let arr=Object.entries(cart);if(!arr.length)return alert('Pilih menu terlebih dahulu.');let sum=total(),method=$('pay').value,cash=Number($('cash').value||0);if(method==='Tunai'&&cash<sum)return alert('Uang diterima belum mencukupi.');
  let ingredientUsage=[];for(const [key,q] of arr){const m=menuForCartKey(key);(db.recipes?.[m?.name]||[]).forEach(r=>{const ing=db.ingredients.find(x=>x.name.toLowerCase()===r.ingredient.toLowerCase());if(ing&&ing.trackStock){const factor=unitFactor(r.unit,ing.unit);if(!factor)return;ingredientUsage.push({ingredient:ing.name,qty:Number(r.qty||0)*q*factor});}})}
  const usageTotals={};ingredientUsage.forEach(x=>usageTotals[x.ingredient]=(usageTotals[x.ingredient]||0)+x.qty);for(const [name,qty] of Object.entries(usageTotals)){const ing=db.ingredients.find(x=>x.name===name);if(ing&&Number(ing.stock||0)+1e-9<qty)return alert('Stok bahan tidak mencukupi: '+name+'. Dibutuhkan '+fmtQty(qty)+' '+ing.unit+', tersedia '+fmtQty(ing.stock)+'. Transaksi belum disimpan.');}
- let s={id:'TS-'+Date.now(),createdAt:new Date().toISOString(),date:today(),time:new Date().toLocaleTimeString('id-ID'),cashier:db.staff.name||'Bar',shift:(db.staff.shift||'')+(db.staff.hours?' ('+db.staff.hours+')':''),orderType:window.jawaraOrderType||'Dine In',table:($('tableNo')?.value||'').trim(),orderNote:($('orderNote')?.value||'').trim(),items:arr.map(([key,q])=>{let m=menuForCartKey(key),p=cartParts(key);return{name:displayMenuName(m)+(p.variant?' ('+p.variant+')':''),baseName:m.name,variant:p.variant,cartKey:key,category:m.category,price:m.price,hpp:Math.round(Number(m.price||0)*0.35),hppPercent:35,qty:q,subtotal:m.price*q}}),total:sum,subtotal:sum,discount:0,shipping:Number(orderMeta.shipping||0),note:orderMeta.note||'',referral:orderMeta.referral||'',branchName:db.branchName||'Megamendung',method,cash:method==='Tunai'?cash:sum,change:method==='Tunai'?cash-sum:0};db.sales.push(s);s.ingredientUsage=Object.entries(usageTotals).map(([ingredient,qty])=>({ingredient,qty}));s.items.forEach(i=>{let m=db.menu.find(x=>x.name===(i.baseName||i.name));if(m)m.stock=Math.max(0,Number(m.stock||0)-i.qty)});Object.entries(usageTotals).forEach(([name,qty])=>{const ing=db.ingredients.find(x=>x.name===name);if(ing)ing.stock=Math.max(0,Number(ing.stock||0)-qty)});if(currentOrderId)db.pending=db.pending.filter(o=>o.id!==currentOrderId);currentOrderId=null;save();cart={};$('cash').value='';renderCart();renderPending();alert('Pembayaran berhasil. Transaksi tersimpan.');receipt(s);menuRender();renderProducts();profitReport();if($('tableNo'))$('tableNo').value='';if($('orderNote'))$('orderNote').value='';window.jawaraOrderType='Dine In';}
+ let s={id:'TS-'+today().replace(/-/g,'')+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,9),createdAt:new Date().toISOString(),date:today(),time:new Date().toLocaleTimeString('id-ID'),cashier:db.staff.name||'Bar',shift:(db.staff.shift||'')+(db.staff.hours?' ('+db.staff.hours+')':''),orderType:window.jawaraOrderType||'Dine In',table:($('tableNo')?.value||'').trim(),orderNote:($('orderNote')?.value||'').trim(),items:arr.map(([key,q])=>{let m=menuForCartKey(key),p=cartParts(key);return{name:displayMenuName(m)+(p.variant?' ('+p.variant+')':''),baseName:m.name,variant:p.variant,cartKey:key,category:m.category,price:m.price,hpp:Math.round(Number(m.price||0)*0.35),hppPercent:35,qty:q,subtotal:m.price*q}}),total:sum,subtotal:sum,discount:0,shipping:Number(orderMeta.shipping||0),note:orderMeta.note||'',referral:orderMeta.referral||'',branchName:db.branchName||'Megamendung',method,cash:method==='Tunai'?cash:sum,change:method==='Tunai'?cash-sum:0};if(!Array.isArray(db.sales))db.sales=[];const duplicateIndex=db.sales.findIndex(x=>String(x?.id||'')===String(s.id));if(duplicateIndex>=0)db.sales[duplicateIndex]=s;else db.sales.push(s);s.ingredientUsage=Object.entries(usageTotals).map(([ingredient,qty])=>({ingredient,qty}));s.items.forEach(i=>{let m=db.menu.find(x=>x.name===(i.baseName||i.name));if(m)m.stock=Math.max(0,Number(m.stock||0)-i.qty)});Object.entries(usageTotals).forEach(([name,qty])=>{const ing=db.ingredients.find(x=>x.name===name);if(ing)ing.stock=Math.max(0,Number(ing.stock||0)-qty)});if(currentOrderId)db.pending=db.pending.filter(o=>o.id!==currentOrderId);currentOrderId=null;save();cart={};$('cash').value='';renderCart();renderPending();alert('Pembayaran berhasil. Transaksi tersimpan.');receipt(s);menuRender();renderProducts();profitReport();if($('tableNo'))$('tableNo').value='';if($('orderNote'))$('orderNote').value='';window.jawaraOrderType='Dine In';}
 // Berbagi laporan tidak mengubah data sehingga tidak perlu PIN admin.
 function authorizeReportShare(){return true;}
 function openWhatsAppShare(text){window.location.assign('https://wa.me/?text='+encodeURIComponent(String(text||'')));}
@@ -2676,26 +2690,28 @@ const navStock=document.querySelector('nav [data-tab="stock"]');navStock?.addEve
  // Backup penjualan otomatis bertahap: hanya transaksi baru/berubah dikirim.
  const JAWARA_SALES_SYNC_KEY='jawara_sales_sync_hashes_v1';
  function jawaraSalesFingerprint(x){let v='';try{v=JSON.stringify(x);}catch(_){v=String(x);}let h=2166136261;for(let i=0;i<v.length;i++){h^=v.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+':'+v.length;}
+ const JAWARA_SALES_SYNC_QUEUE='jawara_sales_sync_queue_v2';
  function jawaraSyncChangedSales(force=false){
-  if(!navigator.onLine){setCloudStatus('Offline — backup otomatis menunggu koneksi internet.');return;}
-  const c=validConfig();if(!c||!Array.isArray(db.sales))return;
-  let hashes={};try{hashes=JSON.parse(localStorage.getItem(JAWARA_SALES_SYNC_KEY)||'{}')||{};}catch(_){}
-  const changed=[];
-  db.sales.forEach((sale,i)=>{
-   const id=String(sale.id||sale.transactionId||sale.receiptNo||sale.invoice||((sale.date||'')+'_'+(sale.time||'')+'_'+i)).trim();
-   const fp=jawaraSalesFingerprint(sale);if(force||hashes[id]!==fp)changed.push({sale, id, fp});
-  });
-  if(!changed.length){const t=localStorage.getItem('jawara_sales_last_sync_at');if(t)setCloudStatus('Backup terakhir: '+new Date(t).toLocaleTimeString('id-ID')+' — tidak ada transaksi baru/berubah.');return;}
+  const c=validConfig();if(!c){setCloudStatus('Backup otomatis belum aktif: periksa URL Web App dan token.');return;}
+  let hashes={},queue={};try{hashes=JSON.parse(localStorage.getItem(JAWARA_SALES_SYNC_KEY)||'{}')||{};}catch(_){}try{queue=JSON.parse(localStorage.getItem(JAWARA_SALES_SYNC_QUEUE)||'{}')||{};}catch(_){}
+  const localSales=Array.isArray(db.sales)?db.sales:[];
+  localSales.forEach((sale,i)=>{if(!sale||typeof sale!=='object')return;const id=String(sale.id||sale.transactionId||sale.receiptNo||sale.invoice||((sale.date||'')+'_'+(sale.time||'')+'_'+i)).trim();const fp=jawaraSalesFingerprint(sale);if(force||hashes[id]!==fp)queue[id]={sale,fp,queuedAt:queue[id]?.queuedAt||Date.now()};});
+  try{localStorage.setItem(JAWARA_SALES_SYNC_QUEUE,JSON.stringify(queue));}catch(_){}
+  const changed=Object.entries(queue).filter(([,v])=>v?.sale).map(([id,v])=>({id,fp:v.fp,sale:v.sale}));
+  if(!changed.length){const t=localStorage.getItem('jawara_sales_last_sync_at');setCloudStatus(t?'Backup terakhir: '+new Date(t).toLocaleTimeString('id-ID')+' — tidak ada transaksi tertunda.':'Belum ada transaksi untuk disinkronkan.');return;}
+  if(!navigator.onLine){setCloudStatus('Offline — '+changed.length+' transaksi disimpan dalam antrean dan akan dikirim saat online.');return;}
+  if(window.__jawaraSalesSyncBusy)return;window.__jawaraSalesSyncBusy=true;
   const payload={action:'syncSales',token:c.token,branchId:branchId(),sales:changed.map(x=>x.sale)};
-  setCloudStatus('Backup otomatis: mengirim '+changed.length+' transaksi baru/berubah...');
+  setCloudStatus('Backup otomatis: mengirim '+changed.length+' transaksi dari antrean...');
   fetch(c.endpoint,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})
-   .then(()=>{changed.forEach(x=>{hashes[x.id]=x.fp;});localStorage.setItem(JAWARA_SALES_SYNC_KEY,JSON.stringify(hashes));const at=new Date().toISOString();localStorage.setItem('jawara_sales_last_sync_at',at);setCloudStatus('Backup terakhir: '+new Date(at).toLocaleTimeString('id-ID')+' — '+changed.length+' transaksi dikirim.');})
-   .catch(()=>setCloudStatus('Backup tertunda — koneksi bermasalah. Akan dicoba lagi saat online.'));
+   .then(()=>{changed.forEach(x=>{hashes[x.id]=x.fp;if(queue[x.id]?.fp===x.fp)delete queue[x.id];});try{localStorage.setItem(JAWARA_SALES_SYNC_KEY,JSON.stringify(hashes));localStorage.setItem(JAWARA_SALES_SYNC_QUEUE,JSON.stringify(queue));}catch(_){}const at=new Date().toISOString();try{localStorage.setItem('jawara_sales_last_sync_at',at)}catch(_){}setCloudStatus('Permintaan sinkronisasi '+changed.length+' transaksi terkirim. Periksa Dashboard Owner untuk memastikan data diterima Drive.');})
+   .catch(()=>setCloudStatus('Backup tertunda — '+changed.length+' transaksi tetap di antrean dan akan dicoba ulang saat online.'))
+   .finally(()=>{window.__jawaraSalesSyncBusy=false;});
  }
  const forceBackupBtn=document.getElementById('jawaraForceBackupNow');
- if(forceBackupBtn)forceBackupBtn.addEventListener('click',()=>{if(!navigator.onLine){setCloudStatus('Tidak ada koneksi internet. Backup paksa menunggu online.');return;}if(typeof authorize==='function'&&!authorize())return;try{localStorage.removeItem(JAWARA_SALES_SYNC_KEY);}catch(_){}setCloudStatus('Backup paksa: semua transaksi lokal sedang dikirim ulang ke Drive...');jawaraSyncChangedSales(true);});
+ if(forceBackupBtn)forceBackupBtn.addEventListener('click',()=>{if(!navigator.onLine){setCloudStatus('Tidak ada koneksi internet. Backup paksa menunggu online.');return;}if(typeof authorize==='function'&&!authorize())return;try{localStorage.removeItem(JAWARA_SALES_SYNC_KEY);localStorage.removeItem(JAWARA_SALES_SYNC_QUEUE);}catch(_){}setCloudStatus('Backup paksa: semua transaksi lokal sedang dikirim ulang ke Drive...');jawaraSyncChangedSales(true);});
  window.addEventListener('online',()=>jawaraSyncChangedSales());
- setTimeout(jawaraSyncChangedSales,15000);setInterval(jawaraSyncChangedSales,300000);
+ setTimeout(jawaraSyncChangedSales,5000);setInterval(jawaraSyncChangedSales,5000);
 
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountQuickBackup);else mountQuickBackup();
  setInterval(()=>{if(localStorage.getItem('jawara_qr_enabled_v1')==='1'&&document.visibilityState==='visible'&&$('qrFetchOrders'))fetchQrOrders();},30000);
@@ -3450,7 +3466,7 @@ function restoreSalesOnly(incoming){
  const live=current();
  if(!Array.isArray(live.sales))live.sales=[];
  // Empty or missing sales in a backup is not authoritative: retain this tablet's existing sales.
- if(rows.length)live.sales=rows;
+ if(rows.length){const map=new Map();[...live.sales,...rows].forEach((x,i)=>{const id=String(x?.id||x?.transactionId||x?.receiptNo||x?.invoice||('NOID:'+String(x?.date||'')+':'+String(x?.time||'')+':'+i));const old=map.get(id);if(!old)map.set(id,x);else{const a=Date.parse(old.updatedAt||old.createdAt||'')||0,b=Date.parse(x.updatedAt||x.createdAt||'')||0;if(b>=a)map.set(id,x);}});live.sales=[...map.values()];}
  const cfg=data._jawaraCloudConfig;
  if(cfg&&typeof cfg.endpoint==='string'&&/^https:\/\/script\.google\.com\/macros\/s\//.test(cfg.endpoint)){
   const safeCfg={endpoint:cfg.endpoint,token:String(cfg.token||'')};
@@ -3698,7 +3714,13 @@ jawaraPlayQrSound=function(){var p=jawaraQrPrefs();if(!p.enabled)return;var t=p.
   }else{
    // Safe Sales-only restore. An empty local catalog may be repaired from the backup,
    // but an existing catalog and its photographs are never overwritten.
-   if(incomingRows.length)local.sales=incomingRows; // Missing/empty Sales from Drive must never erase local transactions.
+   if(incomingRows.length){
+    const idOf=x=>String(x?.id||x?.transactionId||x?.receiptNo||x?.invoice||'').trim();
+    const fpOf=x=>{try{return JSON.stringify(x)}catch(_){return String(x)}};
+    const merged=new Map();
+    [...local.sales,...incomingRows].forEach(row=>{if(!row||typeof row!=='object')return;const id=idOf(row)||('NOID:'+String(row.date||'')+':'+String(row.time||'')+':'+fpOf(row));const prev=merged.get(id);if(!prev){merged.set(id,row);return;}const oldAt=Date.parse(prev.updatedAt||prev.revisedAt||prev.createdAt||'')||0;const newAt=Date.parse(row.updatedAt||row.revisedAt||row.createdAt||'')||0;if(newAt>=oldAt)merged.set(id,row);});
+    local.sales=[...merged.values()];
+   } // Empty/missing Drive Sales never erases local transactions.
    if(currentMenuEmpty()&&incoming.menu.length){local.menu=incoming.menu; if(incoming.categories)local.categories=incoming.categories;}
    if(incoming._jawaraCloudConfig)saveConfigFromBackup(incoming._jawaraCloudConfig);
   }
@@ -3751,19 +3773,9 @@ jawaraPlayQrSound=function(){var p=jawaraQrPrefs();if(!p.enabled)return;var t=p.
   sc.src=c.endpoint+'?action=restoreLatest&token='+encodeURIComponent(c.token)+'&branchId=jawara-global&callback='+cb;
   document.head.appendChild(sc);
  },true);
- // Search whitespace is treated as empty; show-all and clear-filter controls are always available.
+ // Category tabs are the only category controls. Search never resets the selected tab.
  const search=$('search');
- if(search){
-  const row=search.parentElement;const tools=document.createElement('div');tools.style.cssText='display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0';
-  tools.innerHTML='<button type="button" id="jawaraClearMenuSearch" class="secondary" style="padding:7px 12px">X / Hapus Filter</button><button type="button" id="jawaraShowAllMenu" class="secondary" style="padding:7px 12px">Tampilkan Semua Menu</button>';
-  row.appendChild(tools);
-  const clear=()=>{search.value='';try{if(typeof cat!=='undefined')cat='Semua'}catch(_){};if(typeof renderCats==='function')renderCats();if(typeof renderProducts==='function')renderProducts()};
-  $('jawaraClearMenuSearch').onclick=clear;$('jawaraShowAllMenu').onclick=clear;
-  search.addEventListener('input',()=>{if(!search.value.trim()){search.value='';try{if(typeof cat!=='undefined')cat='Semua'}catch(_){};}if(typeof renderProducts==='function')renderProducts()},true);
-  try{search.value=search.value.trim();if(!search.value)clear()}catch(_){}
- }
- // Wrap the menu renderer so blank/space-only search never filters the catalog out.
- if(typeof window.renderProducts==='function'&&!window.renderProducts.__jawaraSafe){const original=window.renderProducts;const wrapped=function(){if($('search')){$('search').value=$('search').value.trim();if(!$('search').value){try{if(typeof cat!=='undefined')cat='Semua'}catch(_){}}}return original.apply(this,arguments)};wrapped.__jawaraSafe=true;window.renderProducts=wrapped;}
+ if(search)search.addEventListener('input',()=>{if(!search.value.trim())search.value='';if(typeof renderProducts==='function')renderProducts()});
  // Compress menu images to <=100 KB before storing in localStorage.
  const photo=$('menuPhoto');
  if(photo)photo.addEventListener('change',function(e){const f=photo.files?.[0];if(!f||!f.type.startsWith('image/'))return;e.stopImmediatePropagation();const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{try{const canvas=document.createElement('canvas');let w=img.naturalWidth,h=img.naturalHeight;const maxSide=1400;if(Math.max(w,h)>maxSide){const scale=maxSide/Math.max(w,h);w=Math.round(w*scale);h=Math.round(h*scale)}canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,w,h);let q=.82,data=canvas.toDataURL('image/jpeg',q);while(data.length>132000&&q>.35){q-=.08;data=canvas.toDataURL('image/jpeg',q)}if(data.length>136000){const scale=.75;canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);ctx.drawImage(img,0,0,canvas.width,canvas.height);data=canvas.toDataURL('image/jpeg',.45)}menuPhotoData=data;if($('menuPhotoUrl'))$('menuPhotoUrl').value='';if($('menuPhotoPreview'))$('menuPhotoPreview').src=data;}catch(err){alert('Foto tidak dapat dikompres. Pilih foto lain.')}};img.onerror=()=>alert('File foto tidak dapat dibaca.');img.src=reader.result};reader.readAsDataURL(f)},true);
