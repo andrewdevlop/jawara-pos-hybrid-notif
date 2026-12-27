@@ -4372,12 +4372,47 @@ body>header #sidebarToggle{display:flex!important;align-items:center!important;j
   if(/cara|bagaimana|pakai|gunakan/.test(q))return 'Baik Kak. Saya bisa bantu menjelaskan alur POS JAWARA seperti input transaksi, pembayaran, laporan, kas masuk-keluar, stok, closing, dan backup. Sebutkan bagian yang ingin Kak periksa.';
   return outside;
  }
+ // Floating AI customer-service widget. Legacy embedded Dashboard/Report panels are removed.
+ const AI_HELLO='Halo Kak, saya AI Assistant AI nya Andre. ☝️🤓';
+ const AI_POS='jawara_ai_float_position_v1';
+ let aiHistory=[], aiUnread=0, aiLastSummary='', aiDragging=false, aiDragMoved=false, aiDragStart=null;
  function mountAssistant(){
-  const dash=$('kasir');if(dash&&!$('jawaraAiDashboard')){const box=document.createElement('div');box.id='jawaraAiDashboard';box.className='panel';box.style.cssText='margin-top:14px;border:1px solid #9d2633;background:#11151b;color:#f7f7f7';box.innerHTML=`<h3>AI Assistant</h3><p id="jawaraAiGreeting">${greeting}</p><div id="jawaraAiChat" style="max-height:210px;overflow:auto;white-space:pre-wrap;padding:8px;background:#090b0f;border-radius:8px;margin-bottom:8px"></div><div class="row"><input id="jawaraAiQuestion" placeholder="Tanya AI Assistant tentang data POS..." style="flex:1;min-width:160px"><button type="button" class="primary" id="jawaraAiAsk">Kirim</button></div>`;dash.appendChild(box);}
-  const report=$('laporan');if(report&&!$('jawaraAiReport')){const box=document.createElement('div');box.id='jawaraAiReport';box.className='panel';box.style.cssText='border:1px solid #9d2633;background:#11151b;color:#f7f7f7';box.innerHTML='<h3>AI Assistant</h3><div id="jawaraAiDailySummary" style="white-space:pre-wrap;line-height:1.6"></div>';const daily=$('dailySharePanel');if(daily)daily.insertAdjacentElement('afterend',box);else report.appendChild(box);}
-  if(!$('jawaraAiAsk')||$('jawaraAiAsk').dataset.bound)return;const ask=()=>{const input=$('jawaraAiQuestion'),q=input.value.trim();if(!q)return;const chat=$('jawaraAiChat');if(!chat.dataset.started){chat.textContent=greeting+'\n\n';chat.dataset.started='1';}chat.textContent+='Kak: '+q+'\nAI Assistant: '+answer(q)+'\n\n';chat.scrollTop=chat.scrollHeight;input.value='';};$('jawaraAiAsk').dataset.bound='1';$('jawaraAiAsk').addEventListener('click',ask);$('jawaraAiQuestion')?.addEventListener('keydown',e=>{if(e.key==='Enter')ask();});
+  $('jawaraAiDashboard')?.remove();$('jawaraAiReport')?.remove();
+  if(!$('jawaraAiFloatingRoot')){
+   const root=document.createElement('div');root.id='jawaraAiFloatingRoot';
+   root.innerHTML=`<button type="button" id="jawaraAiFloatButton" aria-label="Buka AI Assistant"><span class="jawara-ai-face">☝️🤓</span><span class="jawara-ai-label">AI</span><span id="jawaraAiBadge" class="jawara-ai-badge" hidden>1</span></button>
+   <section id="jawaraAiPopup" role="dialog" aria-label="AI Assistant" aria-hidden="true"><header id="jawaraAiHeader"><strong>AI Assistant ☝️🤓 <small>• Online</small></strong><div><button type="button" id="jawaraAiMin" aria-label="Minimize">−</button><button type="button" id="jawaraAiClose" aria-label="Tutup">×</button></div></header><div id="jawaraAiMessages" aria-live="polite"></div><form id="jawaraAiForm"><input id="jawaraAiInput" type="text" autocomplete="off" placeholder="Tanyakan tentang POS JAWARA..." aria-label="Pesan untuk AI"><button type="submit">Kirim</button></form></section>`;
+   document.body.appendChild(root);
+  }
+  if(!$('jawaraAiStyle')){const st=document.createElement('style');st.id='jawaraAiStyle';st.textContent=`
+  #jawaraAiFloatingRoot{position:relative;z-index:2147483000;font-family:Arial,sans-serif;color:#111}
+  #jawaraAiFloatButton{position:fixed;right:18px;bottom:92px;width:62px;height:62px;border:2px solid #fff;border-radius:50%;background:#c8102e!important;color:#fff!important;box-shadow:0 4px 16px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:3px;cursor:grab;touch-action:none;z-index:2147483001}
+  #jawaraAiFloatButton .jawara-ai-face{font-size:25px;line-height:27px}#jawaraAiFloatButton .jawara-ai-label{font-size:11px;font-weight:800;line-height:12px;color:#fff}
+  #jawaraAiBadge{position:absolute;right:-3px;top:-5px;min-width:19px;height:19px;padding:0 4px;border-radius:12px;background:#ff243f;color:#fff;border:1px solid #fff;font-size:11px;font-weight:bold;line-height:18px;text-align:center}
+  #jawaraAiPopup{display:none;position:fixed;right:12px;bottom:166px;width:380px;height:550px;max-width:calc(100vw - 16px);max-height:70vh;background:#fff!important;color:#111!important;border:1px solid #b80d28;border-radius:15px;box-shadow:0 8px 32px #0005;overflow:hidden;z-index:2147483002;flex-direction:column}
+  #jawaraAiPopup.open{display:flex}#jawaraAiHeader{height:52px;min-height:52px;background:linear-gradient(110deg,#c8102e 0%,#7d071b 100%)!important;color:#fff!important;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+  #jawaraAiHeader strong{font-size:15px;color:#fff!important}#jawaraAiHeader small{font-size:11px;color:#fff!important;font-weight:normal}
+  #jawaraAiHeader button{width:30px;height:30px;margin-left:5px;border:1px solid #ffffff80;border-radius:7px;background:#26040b!important;color:#fff!important;font-size:21px;line-height:22px;cursor:pointer}
+  #jawaraAiMessages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:13px;background:#f4f5f7!important;color:#111!important;display:flex;flex-direction:column;gap:9px}
+  .jawara-ai-bubble{max-width:88%;padding:10px 12px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;box-shadow:0 1px 2px #0001}
+  .jawara-ai-bubble.ai{align-self:flex-start;background:#fff!important;color:#111!important;border:1px solid #e2e4e8}
+  .jawara-ai-bubble.user{align-self:flex-end;background:#c8102e!important;color:#fff!important;border:1px solid #a70b25}
+  #jawaraAiForm{display:flex;gap:8px;padding:10px;background:#fff!important;border-top:1px solid #e5e5e5}
+  #jawaraAiInput{flex:1;min-width:0;height:40px;padding:0 11px;border:1px solid #c9cdd3;border-radius:9px;background:#fff!important;color:#111!important;font-size:13px}
+  #jawaraAiForm button{border:0;border-radius:9px;padding:0 15px;background:#c8102e!important;color:#fff!important;font-weight:bold;cursor:pointer}
+  @media(max-width:600px){#jawaraAiPopup{left:2.5vw;right:auto;bottom:90px;width:95vw;height:70vh;max-width:95vw;max-height:70vh}#jawaraAiFloatButton{right:14px;bottom:92px}}
+  `;document.head.appendChild(st);}
+  const btn=$('jawaraAiFloatButton'),popup=$('jawaraAiPopup'),msgs=$('jawaraAiMessages'),badge=$('jawaraAiBadge');
+  try{const pos=JSON.parse(localStorage.getItem(AI_POS)||'null');if(pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.y)){btn.style.left=pos.x+'px';btn.style.top=pos.y+'px';btn.style.right='auto';btn.style.bottom='auto';}}catch(_){}
+  const addBubble=(who,txt)=>{const el=document.createElement('div');el.className='jawara-ai-bubble '+who;el.textContent=txt;msgs.appendChild(el);msgs.scrollTop=msgs.scrollHeight;};
+  const openChat=()=>{popup.classList.add('open');popup.setAttribute('aria-hidden','false');badge.hidden=true;aiUnread=0;if(!aiHistory.length){aiHistory.push({who:'ai',text:AI_HELLO});addBubble('ai',AI_HELLO);}setTimeout(()=>$('jawaraAiInput')?.focus(),50);};
+  const closeChat=()=>{popup.classList.remove('open');popup.setAttribute('aria-hidden','true');};
+  const showBadge=()=>{if(aiUnread>0){badge.textContent=aiUnread>9?'9+':String(aiUnread);badge.hidden=false;}};
+  if(!btn.dataset.bound){btn.dataset.bound='1';btn.addEventListener('pointerdown',e=>{aiDragging=true;aiDragMoved=false;const r=btn.getBoundingClientRect();aiDragStart={x:e.clientX,y:e.clientY,left:r.left,top:r.top};btn.setPointerCapture?.(e.pointerId);});btn.addEventListener('pointermove',e=>{if(!aiDragging||!aiDragStart)return;const dx=e.clientX-aiDragStart.x,dy=e.clientY-aiDragStart.y;if(Math.abs(dx)+Math.abs(dy)>7)aiDragMoved=true;if(!aiDragMoved)return;const x=Math.max(4,Math.min(innerWidth-btn.offsetWidth-4,aiDragStart.left+dx)),y=Math.max(4,Math.min(innerHeight-btn.offsetHeight-4,aiDragStart.top+dy));btn.style.left=x+'px';btn.style.top=y+'px';btn.style.right='auto';btn.style.bottom='auto';});const finish=e=>{if(!aiDragging)return;aiDragging=false;if(aiDragMoved){const r=btn.getBoundingClientRect();localStorage.setItem(AI_POS,JSON.stringify({x:r.left,y:r.top}));}else if(!popup.classList.contains('open'))openChat();else closeChat();aiDragStart=null;};btn.addEventListener('pointerup',finish);btn.addEventListener('pointercancel',finish);}
+  ['jawaraAiMin','jawaraAiClose'].forEach(id=>{const el=$(id);if(el&&!el.dataset.bound){el.dataset.bound='1';el.addEventListener('click',closeChat);}});
+  const form=$('jawaraAiForm');if(form&&!form.dataset.bound){form.dataset.bound='1';form.addEventListener('submit',e=>{e.preventDefault();const input=$('jawaraAiInput'),q=input.value.trim();if(!q)return;if(!aiHistory.length){aiHistory.push({who:'ai',text:AI_HELLO});addBubble('ai',AI_HELLO);}aiHistory.push({who:'user',text:q});addBubble('user',q);const reply=answer(q);aiHistory.push({who:'ai',text:reply});addBubble('ai',reply);input.value='';});}
  }
- function updateAiSummary(){const el=$('jawaraAiDailySummary');if(!el)return;const date=$('dailyReportTo')?.value||$('dailyReportDate')?.value||$('rto')?.value||today();el.textContent=greeting+'\n\n'+answer('ringkasan laporan',date);}
+ function updateAiSummary(){const date=$('dailyReportTo')?.value||$('dailyReportDate')?.value||$('rto')?.value||today(),summary=answer('ringkasan laporan',date);if(summary!==aiLastSummary){if(aiLastSummary)aiUnread++;aiLastSummary=summary;if(!$('jawaraAiPopup')?.classList.contains('open')){const b=$('jawaraAiBadge');if(b){b.textContent=aiUnread>9?'9+':String(aiUnread||1);b.hidden=false;}}}}
  mountAssistant();statusPanel();updateAiSummary();
  ['rfrom','rto','dailyReportFrom','dailyReportTo','dailyReportDate'].forEach(id=>$(id)?.addEventListener('change',()=>{updateAiSummary();}));
  document.addEventListener('click',e=>{if(e.target.closest('[data-tab="laporan"]'))setTimeout(()=>{mountAssistant();updateAiSummary();installBackupButtons();},100);if(e.target.closest('[data-tab="kasir"]'))setTimeout(()=>{mountAssistant();statusPanel();},100);});
