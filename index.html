@@ -1177,7 +1177,7 @@ function printBill(){let items=draftItems(); let subtotal=baseTotal();window.sub
 function checkout(){let arr=Object.entries(cart);if(!arr.length)return alert('Pilih menu terlebih dahulu.');let sum=total(),method=$('pay').value,cash=Number($('cash').value||0);if(method==='Tunai'&&cash<sum)return alert('Uang diterima belum mencukupi.');
  let ingredientUsage=[];for(const [key,q] of arr){const m=menuForCartKey(key);(db.recipes?.[m?.name]||[]).forEach(r=>{const ing=db.ingredients.find(x=>x.name.toLowerCase()===r.ingredient.toLowerCase());if(ing&&ing.trackStock){const factor=unitFactor(r.unit,ing.unit);if(!factor)return;ingredientUsage.push({ingredient:ing.name,qty:Number(r.qty||0)*q*factor});}})}
  const usageTotals={};ingredientUsage.forEach(x=>usageTotals[x.ingredient]=(usageTotals[x.ingredient]||0)+x.qty);for(const [name,qty] of Object.entries(usageTotals)){const ing=db.ingredients.find(x=>x.name===name);if(ing&&Number(ing.stock||0)+1e-9<qty)return alert('Stok bahan tidak mencukupi: '+name+'. Dibutuhkan '+fmtQty(qty)+' '+ing.unit+', tersedia '+fmtQty(ing.stock)+'. Transaksi belum disimpan.');}
- let s={id:'TS-'+today().replace(/-/g,'')+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,9),createdAt:new Date().toISOString(),date:today(),time:new Date().toLocaleTimeString('id-ID'),cashier:db.staff.name||'Bar',shift:(db.staff.shift||'')+(db.staff.hours?' ('+db.staff.hours+')':''),orderType:window.jawaraOrderType||'Dine In',table:($('tableNo')?.value||'').trim(),orderNote:($('orderNote')?.value||'').trim(),items:arr.map(([key,q])=>{let m=menuForCartKey(key),p=cartParts(key);return{name:displayMenuName(m)+(p.variant?' ('+p.variant+')':''),baseName:m.name,variant:p.variant,cartKey:key,category:m.category,price:m.price,hpp:Math.round(Number(m.price||0)*0.35),hppPercent:35,qty:q,subtotal:m.price*q}}),total:sum,subtotal:sum,discount:0,shipping:Number(orderMeta.shipping||0),note:orderMeta.note||'',referral:orderMeta.referral||'',branchName:db.branchName||'Megamendung',method,cash:method==='Tunai'?cash:sum,change:method==='Tunai'?cash-sum:0};if(!Array.isArray(db.sales))db.sales=[];const duplicateIndex=db.sales.findIndex(x=>String(x?.id||'')===String(s.id));if(duplicateIndex>=0)db.sales[duplicateIndex]=s;else db.sales.push(s);s.ingredientUsage=Object.entries(usageTotals).map(([ingredient,qty])=>({ingredient,qty}));s.items.forEach(i=>{let m=db.menu.find(x=>x.name===(i.baseName||i.name));if(m)m.stock=Math.max(0,Number(m.stock||0)-i.qty)});Object.entries(usageTotals).forEach(([name,qty])=>{const ing=db.ingredients.find(x=>x.name===name);if(ing)ing.stock=Math.max(0,Number(ing.stock||0)-qty)});if(currentOrderId)db.pending=db.pending.filter(o=>o.id!==currentOrderId);currentOrderId=null;save();cart={};$('cash').value='';renderCart();renderPending();alert('Pembayaran berhasil. Transaksi tersimpan.');receipt(s);menuRender();renderProducts();profitReport();if($('tableNo'))$('tableNo').value='';if($('orderNote'))$('orderNote').value='';window.jawaraOrderType='Dine In';}
+ let s={id:'TS-'+today().replace(/-/g,'')+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,9),createdAt:new Date().toISOString(),date:today(),time:new Date().toLocaleTimeString('id-ID'),cashier:db.staff.name||'Bar',loginName:db.staff.name||'',loginRole:db.staff.role||db.staff.accessRole||'',loginShift:String(db.staff.shift||'').split(' (')[0],shift:(db.staff.shift||'')+(db.staff.hours?' ('+db.staff.hours+')':''),orderType:window.jawaraOrderType||'Dine In',table:($('tableNo')?.value||'').trim(),orderNote:($('orderNote')?.value||'').trim(),items:arr.map(([key,q])=>{let m=menuForCartKey(key),p=cartParts(key);return{name:displayMenuName(m)+(p.variant?' ('+p.variant+')':''),baseName:m.name,variant:p.variant,cartKey:key,category:m.category,price:m.price,hpp:Math.round(Number(m.price||0)*0.35),hppPercent:35,qty:q,subtotal:m.price*q}}),total:sum,subtotal:sum,discount:0,shipping:Number(orderMeta.shipping||0),note:orderMeta.note||'',referral:orderMeta.referral||'',branchName:db.branchName||'Megamendung',method,cash:method==='Tunai'?cash:sum,change:method==='Tunai'?cash-sum:0};if(!Array.isArray(db.sales))db.sales=[];const duplicateIndex=db.sales.findIndex(x=>String(x?.id||'')===String(s.id));if(duplicateIndex>=0)db.sales[duplicateIndex]=s;else db.sales.push(s);s.ingredientUsage=Object.entries(usageTotals).map(([ingredient,qty])=>({ingredient,qty}));s.items.forEach(i=>{let m=db.menu.find(x=>x.name===(i.baseName||i.name));if(m)m.stock=Math.max(0,Number(m.stock||0)-i.qty)});Object.entries(usageTotals).forEach(([name,qty])=>{const ing=db.ingredients.find(x=>x.name===name);if(ing)ing.stock=Math.max(0,Number(ing.stock||0)-qty)});if(currentOrderId)db.pending=db.pending.filter(o=>o.id!==currentOrderId);currentOrderId=null;save();cart={};$('cash').value='';renderCart();renderPending();alert('Pembayaran berhasil. Transaksi tersimpan.');receipt(s);menuRender();renderProducts();profitReport();if($('tableNo'))$('tableNo').value='';if($('orderNote'))$('orderNote').value='';window.jawaraOrderType='Dine In';}
 // Berbagi laporan tidak mengubah data sehingga tidak perlu PIN admin.
 function authorizeReportShare(){return true;}
 function openWhatsAppShare(text){window.location.assign('https://wa.me/?text='+encodeURIComponent(String(text||'')));}
@@ -1188,23 +1188,10 @@ function mokatBranchLabel(){
  return 'JAWARA POS CABANG '+(clean||'MEGAMENDUNG').toUpperCase();
 }
 function attendanceReportLines(from,to,shifts=null){
- const branch=localStorage.getItem('jawara_active_branch_v1')||'jawara-default';
- const norm=v=>String(v||'').toLowerCase().includes('shift 2')?'Shift 2':(String(v||'').toLowerCase().includes('shift 1')?'Shift 1':String(v||'').trim());
- const rows=(Array.isArray(db.attendance)?db.attendance:[]).filter(r=>{
-  const d=String(r.date||'');
-  if(d<from||d>to)return false;
-  if(String(r.branchId||branch)!==branch)return false;
-  if(shifts&&shifts.length&&!shifts.includes(norm(r.shift)))return false;
-  return true;
- }).sort((a,b)=>(String(a.date)+String(a.in||'')).localeCompare(String(b.date)+String(b.in||'')));
- if(!rows.length)return ['• Tidak ada catatan absensi pada periode ini.'];
- const fmtDate=d=>{try{return new Date(String(d)+'T12:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short'});}catch(e){return d;}};
- return rows.map((r,i)=>[
-  '• '+(i+1)+'. '+(r.name||'Nama tidak tercatat')+(r.role?' — '+r.role:''),
-  '  '+(r.shift||'Shift tidak tercatat')+(from!==to?' | '+fmtDate(r.date):''),
-  '  Jam masuk : '+(r.in||'Belum Absen Masuk'),
-  '  Jam pulang: '+(r.out||'Belum Absen Pulang')
- ].join('\n'));
+ const norm=v=>String(v||'').toLowerCase().includes('shift 2')?'Shift 2':(String(v||'').toLowerCase().includes('shift 1')?'Shift 1':'');
+ const sales=(Array.isArray(db.sales)?db.sales:[]).filter(x=>String(x.date||'')>=from&&String(x.date||'')<=to&&(!shifts||!shifts.length||!x.loginShift||shifts.includes(norm(x.loginShift))));
+ const people=new Map();sales.forEach(x=>{const name=String(x.loginName||'').trim();if(!name)return;const shift=String(x.loginShift||'').trim(),role=String(x.loginRole||'').trim();people.set(name+'|'+shift,{name,role,shift});});
+ return [...people.values()].map((x,i)=>'• '+(i+1)+'. '+x.name+(x.role?' — '+x.role:'')+(x.shift?' | '+x.shift:''));
 }
 function dailyReportText(){
  let from=$('dailyReportFrom')?.value||$('dailyReportDate')?.value||today();
@@ -1221,7 +1208,7 @@ function dailyReportText(){
  let closing=opening+cashIn-cashOut;
  let methods={};ss.forEach(s=>{let k=s.method||'Tidak diketahui';methods[k]=(methods[k]||0)+Number(s.total||0)});
  let methodLines=Object.entries(methods).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'• '+k+': '+money(v));
- let cats={};ee.forEach(e=>cats[e.category||'Lainnya']=(cats[e.category||'Lainnya']||0)+Number(e.total||0));
+ let cats={};ee.forEach(e=>{const cat=e.category==='Operasional'?'Pengeluaran':(e.category||'Pengeluaran');cats[cat]=(cats[cat]||0)+Number(e.total||0)});
  let catLines=Object.entries(cats).map(([k,v])=>'• '+k+': '+money(v));
  let itemTotals={},freeTotals={},itemDiscountTotals={};
  ss.forEach(raw=>{const sale=mokatSaleWithFreeItem(raw);(sale.items||[]).forEach(i=>{const n=String(i.baseName||i.name||'Menu').replace(/\s—\s(?:FREE|GRATIS)$/i,'').trim();const q=Number(i.qty||0);if(i.isFree||/\s—\s(?:FREE|GRATIS)$/i.test(String(i.name||'')))freeTotals[n]=(freeTotals[n]||0)+q;else itemTotals[n]=(itemTotals[n]||0)+q;if(Number(i.discountAmount||0)>0){const k=n+' — '+(i.discountName||'Diskon Item')+' '+Number(i.discountPercent||0)+'%';itemDiscountTotals[k]=(itemDiscountTotals[k]||0)+Number(i.discountAmount||0);}});});
@@ -1306,7 +1293,7 @@ $('saveDraft').onclick=function(ev){ev.preventDefault();ev.stopPropagation();try
 $('cashFundSave')?.addEventListener('click',()=>{const type=$('cashFundType').value,amount=Number($('cashFundAmount').value||0),note=$('cashFundNote').value.trim();if(!Number.isFinite(amount)||amount<=0)return alert('Nominal kas harus lebih dari Rp0.');if(type==='OUT'&&!note)return alert('Keterangan penggunaan wajib diisi untuk setiap kas keluar.');if(type==='IN'&&!note)return alert('Keterangan kas masuk wajib diisi.');const sum=cashFundSummary();if(type==='OUT'&&amount>sum.balance)return alert('Saldo kas tidak mencukupi. Saldo tersedia: '+money(sum.balance));const now=new Date();db.cashMovements.push({id:'CM-'+Date.now(),date:today(),time:now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),type,amount,note,cashier:db.staff?.name||'Karyawan',shift:db.staff?.shift||'',branchName:db.branchName||'JAWARA'});save();$('cashFundAmount').value='';$('cashFundNote').value='';$('cashFundStatus').textContent='Transaksi kas berhasil disimpan.';renderCashFund();});
 $('saveCashFundOpening')?.addEventListener('click',()=>{const v=Number($('cashFundOpeningInput').value);if(!Number.isFinite(v)||v<0)return alert('Nominal saldo awal tidak valid.');db.cashFundOpening=v;db.cashFundOpeningUpdatedAt=new Date().toISOString();db.cashFundOpeningUpdatedBy=db.staff?.name||'Karyawan';save();renderCashFund();$('cashFundOpeningStatus').textContent='Saldo kas awal berhasil disimpan tanpa PIN.';alert('Saldo kas awal berhasil disimpan.');});
 $('saveBackupPin')?.addEventListener('click',()=>{if(!authorize())return;const pin=$('backupPinInput').value.trim();if(pin.length<4)return alert('PIN Backup minimal 4 karakter.');if(pin===db.deletePin||pin===db.revisionPin||pin===db.reportPin)return alert('PIN Backup harus berbeda dari PIN Admin, PIN Revisi, dan PIN Laporan.');db.backupPin=pin;db.backupPinChangedAt=new Date().toISOString();save();$('backupPinInput').value='';$('backupPinStatus').textContent='PIN Backup berhasil disimpan. Karyawan dapat menggunakan PIN ini untuk fitur Backup & Pemulihan.';alert('PIN Backup berhasil diperbarui.');});
-$('addExpense').onclick=()=>{let name=$('en').value.trim(),amount=Number($('ep').value);if(!name)return alert('Isi keperluan pengeluaran.');if(!Number.isFinite(amount)||amount<=0)return alert('Nominal pengeluaran harus lebih dari Rp0.');const cash=cashFundSummary();if(amount>cash.balance)return alert('Saldo kas di laci tidak mencukupi. Saldo tersedia: '+money(cash.balance));db.expenses.push({id:'E-'+Date.now(),date:today(),category:'Operasional',name,qty:1,price:amount,total:amount,method:'Tunai',cashier:db.staff?.name||'Karyawan'});save();$('en').value='';$('ep').value='';expenses();renderCashFund();alert('Pengeluaran tersimpan. Saldo kas di laci otomatis berkurang.')};
+$('addExpense').onclick=()=>{let name=$('en').value.trim(),amount=Number($('ep').value);if(!name)return alert('Isi keperluan pengeluaran.');if(!Number.isFinite(amount)||amount<=0)return alert('Nominal pengeluaran harus lebih dari Rp0.');const cash=cashFundSummary();if(amount>cash.balance)return alert('Saldo kas di laci tidak mencukupi. Saldo tersedia: '+money(cash.balance));db.expenses.push({id:'E-'+Date.now(),date:today(),category:'Pengeluaran',name,qty:1,price:amount,total:amount,method:'Tunai',cashier:db.staff?.name||'Karyawan'});save();$('en').value='';$('ep').value='';expenses();renderCashFund();alert('Pengeluaran tersimpan. Saldo kas di laci otomatis berkurang.')};
 $('mn').addEventListener('input',()=>{const master=JAWARA_MASTER_BY_NAME.get(String($('mn').value||'').trim().toLowerCase());$('menuCode').value=master?.code||'';});$('saveMenu').onclick=saveMenu;$('saveHpp').onclick=hppSave;$('hppPercent')?.addEventListener('input',()=>{let m=db.menu.find(x=>x.name===$('hppMenuSelect').value),p=Number($('hppPercent').value);if(m&&$('hppPercent').value!==''&&p>=0&&p<=100)$('hppValue').value=Math.round(Number(m.price||0)*p/100);});$('hppValue')?.addEventListener('input',()=>{if($('hppPercent'))$('hppPercent').value='';});$('resetHpp').onclick=()=>{let n=$('hppMenuSelect').value;hppLoad(n);$('hppStatusMsg').textContent='Perubahan yang belum disimpan dibatalkan.'};$('hppMenuSelect').onchange=()=>hppLoad($('hppMenuSelect').value);$('hppSearch').oninput=hppRender;$('cancel').onclick=()=>{editing=null;menuPhotoData='';$('mn').value='';$('mp').value='';$('mhpp').value='';$('mstock').value='';$('mmin').value='5';if($('mclassa'))$('mclassa').value='';$('menuPhoto').value='';if($('menuPhotoUrl'))$('menuPhotoUrl').value='';$('menuPhotoPreview').src='icon-192.png'};$('ms').oninput=menuRender;
 $('backupBtn').onclick=()=>{if(!authorizeBackup())return;const exportData={...db};delete exportData.backupPin;try{exportData._jawaraCloudConfig=JSON.parse(localStorage.getItem('jawara_cloud_drive_config_v1')||'null')}catch(e){}download('Backup_JAWARA_'+today()+'.json',JSON.stringify(exportData,null,2),'application/json')};
 $('restore').onchange=e=>{let f=e.target.files[0];if(!f)return;if(!authorizeBackup()){e.target.value='';return;}let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.menu||!x.sales||!x.expenses)throw 0;const restoredCloudConfig=x._jawaraCloudConfig;if(restoredCloudConfig&&restoredCloudConfig.endpoint&&restoredCloudConfig.token){localStorage.setItem('jawara_cloud_drive_config_v1',JSON.stringify(restoredCloudConfig));if($('cloudEndpoint'))$('cloudEndpoint').value=restoredCloudConfig.endpoint;if($('cloudToken'))$('cloudToken').value=restoredCloudConfig.token;}delete x._jawaraCloudConfig;if(!x.staff)x.staff={name:'Bar',shift:'Shift 1 (08:00 - 17:00)',hours:''};const keepBackupPin=db.backupPin;db=x;db.backupPin=keepBackupPin||'';save();staffRender();menuInit();renderCats();renderProducts();menuRender();report();expenses();renderCashFund();alert('Backup berhasil dipulihkan'+(restoredCloudConfig?' termasuk URL dan token Google Drive':'; konfigurasi Google Drive tidak ada di file backup ini'))}catch{alert('File backup tidak valid')}};r.readAsText(f);e.target.value=''};
@@ -2234,7 +2221,7 @@ $('cfdFullscreen').onclick=()=>{
      if(method==='Tunai'&&cash<grand){alert('Uang diterima belum mencukupi. Total: '+money(grand));return;}
      if(!Array.isArray(db.sales))db.sales=[];
      if(!Array.isArray(db.pending))db.pending=[];
-     var sale={id:'TS-'+Date.now(),createdAt:new Date().toISOString(),date:today(),time:new Date().toLocaleTimeString('id-ID'),cashier:db.staff?.name||'Bar',shift:(db.staff?.shift||'')+(db.staff?.hours?' ('+db.staff.hours+')':''),items:items,total:grand,subtotal:subtotal,discount:discount,shipping:shipping,note:meta.note||'',referral:meta.referral||'',voucher:meta.voucher||null,branchName:db.branchName||'JAWARA',method:method,cash:method==='Tunai'?cash:grand,change:method==='Tunai'?Math.max(0,cash-grand):0};
+     var sale={id:'TS-'+Date.now(),createdAt:new Date().toISOString(),date:today(),time:new Date().toLocaleTimeString('id-ID'),cashier:db.staff?.name||'Bar',loginName:db.staff?.name||'',loginRole:db.staff?.role||db.staff?.accessRole||'',loginShift:String(db.staff?.shift||'').split(' (')[0],shift:(db.staff?.shift||'')+(db.staff?.hours?' ('+db.staff.hours+')':''),items:items,total:grand,subtotal:subtotal,discount:discount,shipping:shipping,note:meta.note||'',referral:meta.referral||'',voucher:meta.voucher||null,branchName:db.branchName||'JAWARA',method:method,cash:method==='Tunai'?cash:grand,change:method==='Tunai'?Math.max(0,cash-grand):0};
      var oldStocks=items.map(function(i){var m=db.menu.find(function(x){return x.name===(i.baseName||i.name);});return {m:m,stock:m?Number(m.stock||0):null};});
      db.sales.push(sale);
      oldStocks.forEach(function(x,i){if(x.m)x.m.stock=Math.max(0,Number(x.m.stock||0)-items[i].qty);});
@@ -4171,22 +4158,22 @@ body>header #sidebarToggle{display:flex!important;align-items:center!important;j
   return {d,from,to,shift,sales,expenses,moves,total,expenseTotal,net:total-expenseTotal,cashSales,qris,cashExpense,manualIn,manualOut,petty,netDeposit,methods};
  }
  function operatorLines(d,from,to,shift){
-  const staff=d.staff||{},att=(Array.isArray(d.attendance)?d.attendance:[]).filter(x=>day(x.date)>=from&&day(x.date)<=to&&(shift==='ALL'||!x.shift||normShift(x.shift)===shift));
-  if(att.length)return att.map(x=>`${x.name||'Petugas'}${x.role?' / '+x.role:''} — ${x.shift||''} | Masuk ${x.in||'-'} | Pulang ${x.out||'-'}`);
-  return [actor(d)+(staff.shift?' — '+staff.shift:'')];
+  const sales=(Array.isArray(d.sales)?d.sales:[]).filter(x=>day(x.date)>=from&&day(x.date)<=to&&(shift==='ALL'||!x.loginShift||normShift(x.loginShift)===shift));
+  const seen=new Map();sales.forEach(x=>{const name=String(x.loginName||'').trim();if(!name)return;const sh=String(x.loginShift||'').trim();seen.set(name+'|'+sh,{name,role:x.loginRole||'',shift:sh});});
+  return [...seen.values()].map(x=>`Petugas: ${x.name}${x.role?' / '+x.role:''}${x.shift?' — '+x.shift:''}`);
  }
  function reportText(r){
-  const lines=[branch(r.d),'LAPORAN PENJUALAN & KEUANGAN',`Periode: ${r.from} s.d. ${r.to}`,`Petugas login: ${actor(r.d)}`,'','RINGKASAN PENJUALAN',`Total omzet: ${money(r.total)}`,`Jumlah transaksi: ${r.sales.length}`,'','METODE PEMBAYARAN'];
+  const lines=[branch(r.d),'LAPORAN PENJUALAN & KEUANGAN',`Periode: ${r.from} s.d. ${r.to}`,`Petugas / Shift: ${operatorLines(r.d,r.from,r.to,r.shift).join(' · ')}`,'','RINGKASAN PENJUALAN',`Total omzet: ${money(r.total)}`,`Jumlah transaksi: ${r.sales.length}`,'','METODE PEMBAYARAN'];
   Object.entries(r.methods).forEach(([k,v])=>lines.push(`${k}: ${v.count} transaksi — ${money(v.total)}`));
   lines.push(`Total metode pembayaran: ${r.sales.length} transaksi — ${money(r.total)}`,'','PENGELUARAN');
   if(r.expenses.length)r.expenses.forEach(x=>lines.push(`${day(x.date)} | ${x.name||x.note||x.description||'Pengeluaran'} | ${x.category==='Operasional'?'Pengeluaran':(x.category||'Pengeluaran')} | ${money(x.total||x.amount)}`));else lines.push('Tidak ada pengeluaran pada periode ini.');
-  lines.push(`Total pengeluaran: ${money(r.expenseTotal)}`,'','RINGKASAN KAS',`Penjualan tunai: ${money(r.cashSales)}`,`Pengeluaran tunai: ${money(r.cashExpense)}`,`Setoran bersih penjualan tunai: ${money(r.netDeposit)}`,`Kas masuk manual: ${money(r.manualIn)}`,`Kas keluar manual: ${money(r.manualOut)}`,`Kas kecil terpisah: ${money(r.petty)}`,'','PETUGAS / ABSENSI',...operatorLines(r.d,r.from,r.to,r.shift),'','Dibuat dari JAWARA POS.');
+  lines.push(`Total pengeluaran: ${money(r.expenseTotal)}`,'','RINGKASAN KAS',`Penjualan tunai: ${money(r.cashSales)}`,`Pengeluaran tunai: ${money(r.cashExpense)}`,`Setoran bersih penjualan tunai: ${money(r.netDeposit)}`,`Kas masuk manual: ${money(r.manualIn)}`,`Kas keluar manual: ${money(r.manualOut)}`,`Kas kecil terpisah: ${money(r.petty)}`,'','PETUGAS / SHIFT',...operatorLines(r.d,r.from,r.to,r.shift),'','Dibuat dari JAWARA POS.');
   return lines.join('\n');
  }
  function reportHtml(r){
   const method=Object.entries(r.methods).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.count}</td><td>${money(v.total)}</td></tr>`).join('')||'<tr><td colspan="3">Tidak ada transaksi</td></tr>';
   const ex=r.expenses.map(x=>`<tr><td>${esc(day(x.date))}</td><td>${esc(x.name||x.note||x.description||'')}</td><td>${esc(x.category==='Operasional'?'Pengeluaran':(x.category||'Pengeluaran'))}</td><td>${esc(x.method||'Tunai')}</td><td>${money(x.total||x.amount)}</td></tr>`).join('')||'<tr><td colspan="5">Tidak ada pengeluaran pada periode ini</td></tr>';
-  return `<h1>${esc(branch(r.d))}</h1><h2>LAPORAN PENJUALAN & KEUANGAN</h2><p>Periode ${esc(r.from)} s.d. ${esc(r.to)}</p><p>Petugas login: ${esc(actor(r.d))}</p><h3>Ringkasan</h3><table><tr><th>Total omzet</th><td>${money(r.total)}</td></tr><tr><th>Jumlah transaksi</th><td>${r.sales.length}</td></tr><tr><th>Total pengeluaran</th><td>${money(r.expenseTotal)}</td></tr><tr><th>Penjualan bersih</th><td>${money(r.net)}</td></tr></table><h3>Metode pembayaran</h3><table><tr><th>Metode</th><th>Jumlah transaksi</th><th>Total</th></tr>${method}</table><h3>Ringkasan kas</h3><table><tr><td>Penjualan tunai</td><td>${money(r.cashSales)}</td></tr><tr><td>Pengeluaran tunai</td><td>-${money(r.cashExpense)}</td></tr><tr><th>Setoran bersih penjualan tunai</th><th>${money(r.netDeposit)}</th></tr><tr><td>Kas masuk manual</td><td>${money(r.manualIn)}</td></tr><tr><td>Kas keluar manual</td><td>${money(r.manualOut)}</td></tr><tr><td>Kas kecil (terpisah)</td><td>${money(r.petty)}</td></tr></table><h3>Rincian Pengeluaran</h3><table><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>Metode</th><th>Nominal</th></tr>${ex}</table>`;
+  return `<h1>${esc(branch(r.d))}</h1><h2>LAPORAN PENJUALAN & KEUANGAN</h2><p>Periode ${esc(r.from)} s.d. ${esc(r.to)}</p><p>Petugas / Shift: ${esc(operatorLines(r.d,r.from,r.to,r.shift).join(' · '))}</p><h3>Ringkasan</h3><table><tr><th>Total omzet</th><td>${money(r.total)}</td></tr><tr><th>Jumlah transaksi</th><td>${r.sales.length}</td></tr><tr><th>Total pengeluaran</th><td>${money(r.expenseTotal)}</td></tr><tr><th>Penjualan bersih</th><td>${money(r.net)}</td></tr></table><h3>Metode pembayaran</h3><table><tr><th>Metode</th><th>Jumlah transaksi</th><th>Total</th></tr>${method}</table><h3>Ringkasan kas</h3><table><tr><td>Penjualan tunai</td><td>${money(r.cashSales)}</td></tr><tr><td>Pengeluaran tunai</td><td>-${money(r.cashExpense)}</td></tr><tr><th>Setoran bersih penjualan tunai</th><th>${money(r.netDeposit)}</th></tr><tr><td>Kas masuk manual</td><td>${money(r.manualIn)}</td></tr><tr><td>Kas keluar manual</td><td>${money(r.manualOut)}</td></tr><tr><td>Kas kecil (terpisah)</td><td>${money(r.petty)}</td></tr></table><h3>Rincian Pengeluaran</h3><table><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>Metode</th><th>Nominal</th></tr>${ex}</table>`;
  }
  function renderReport(){
   const d=read(),{from,to}=getRange();if(from>to)return;const r=filtered(d,from,to);
@@ -4198,7 +4185,7 @@ body>header #sidebarToggle{display:flex!important;align-items:center!important;j
   if($('paymentBreakdownCount'))$('paymentBreakdownCount').textContent=r.sales.length;
   if($('paymentBreakdownTotal'))$('paymentBreakdownTotal').textContent=money(r.total);
   let details=$('jawaraAuditReportDetails');if(!details){details=document.createElement('div');details.id='jawaraAuditReportDetails';details.className='panel';$('paymentBreakdownPanel')?.insertAdjacentElement('afterend',details);}
-  details.innerHTML=`<h3>${esc(branch(d))} — Rincian Laporan</h3><p>Periode: ${esc(from)} s.d. ${esc(to)} · Petugas: ${esc(actor(d))}</p><h4>Pengeluaran</h4><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>Metode</th><th>Nominal</th></tr></thead><tbody>${r.expenses.map(x=>`<tr><td>${esc(day(x.date))}</td><td>${esc(x.name||x.note||x.description||'')}</td><td>${esc(x.category==='Operasional'?'Pengeluaran':(x.category||'Pengeluaran'))}</td><td>${esc(x.method||'Tunai')}</td><td>${money(x.total||x.amount)}</td></tr>`).join('')||'<tr><td colspan="5">Tidak ada pengeluaran.</td></tr>'}</tbody></table></div><p>Total pengeluaran: <b>${money(r.expenseTotal)}</b></p><h4>Kas</h4><p>Penjualan tunai ${money(r.cashSales)} − pengeluaran tunai ${money(r.cashExpense)} = <b>setoran bersih ${money(r.netDeposit)}</b>. Kas kecil terpisah: ${money(r.petty)}.</p>`;
+  details.innerHTML=`<h3>${esc(branch(d))} — Rincian Laporan</h3><p>Periode: ${esc(from)} s.d. ${esc(to)} · Petugas / Shift: ${esc(operatorLines(d,from,to,'ALL').join(' · '))}</p><h4>Pengeluaran</h4><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>Metode</th><th>Nominal</th></tr></thead><tbody>${r.expenses.map(x=>`<tr><td>${esc(day(x.date))}</td><td>${esc(x.name||x.note||x.description||'')}</td><td>${esc(x.category==='Operasional'?'Pengeluaran':(x.category||'Pengeluaran'))}</td><td>${esc(x.method||'Tunai')}</td><td>${money(x.total||x.amount)}</td></tr>`).join('')||'<tr><td colspan="5">Tidak ada pengeluaran.</td></tr>'}</tbody></table></div><p>Total pengeluaran: <b>${money(r.expenseTotal)}</b></p><h4>Kas</h4><p>Penjualan tunai ${money(r.cashSales)} − pengeluaran tunai ${money(r.cashExpense)} = <b>setoran bersih ${money(r.netDeposit)}</b>. Kas kecil terpisah: ${money(r.petty)}.</p>`;
   return r;
  }
  function closingData(){const d=read(),from=$('closingDate')?.value||today(),to=$('closingToDate')?.value||from,shift=$('closingShift')?.value||'ALL';return filtered(d,from,to,shift);}
@@ -4278,6 +4265,123 @@ body>header #sidebarToggle{display:flex!important;align-items:center!important;j
  const refresh=()=>{try{renderReport();renderClosing();if(typeof window.mokatRenderProductReport==='function')window.mokatRenderProductReport();}catch(e){console.warn('JAWARA audit refresh',e);}};
  document.addEventListener('click',e=>{if(e.target.closest('[data-tab="laporan"]'))setTimeout(refresh,80);});
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(refresh,100));else setTimeout(refresh,100);
+})();
+</script>
+
+<script id="jawara-hybrid-ai-cash-backup-v1">
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id), DB='jawara_pos_v1', CFG='jawara_cloud_drive_config_v1';
+ const today=()=>new Date().toLocaleDateString('en-CA');
+ const money=n=>'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');
+ const read=()=>{try{return JSON.parse(localStorage.getItem(DB)||'{}')||{}}catch(_){return {}}};
+ const write=d=>{try{localStorage.setItem(DB,JSON.stringify(d));if(typeof db!=='undefined')Object.assign(db,d);return true}catch(e){console.error(e);return false}};
+ const arr=v=>Array.isArray(v)?v:[];
+ const dateOf=x=>String(x?.date||'').slice(0,10);
+ const actor=d=>d?.staff?.name||d?.staff?.username||'';
+ const shiftOf=d=>String(d?.staff?.shift||'').split(' (')[0]||'';
+ const cfg=()=>{try{return JSON.parse(localStorage.getItem(CFG)||'{}')||{}}catch(_){return {}}};
+ const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+ // Daily cash opening is date-keyed. Legacy global opening is intentionally not carried forward.
+ function ensureDailyOpening(date=today()){
+  const d=read();d.cashFundOpenings=d.cashFundOpenings&&typeof d.cashFundOpenings==='object'?d.cashFundOpenings:{};
+  if(d.cashFundOpenings[date]===undefined){d.cashFundOpenings[date]=0;write(d);}return Number(d.cashFundOpenings[date]||0);
+ }
+ window.cashFundSummary=function(date=today()){
+  const d=read(),opening=ensureDailyOpening(date),moves=arr(d.cashMovements).filter(x=>dateOf(x)===date),ins=moves.filter(x=>x.type==='IN').reduce((n,x)=>n+Number(x.amount||0),0),outs=moves.filter(x=>x.type==='OUT').reduce((n,x)=>n+Number(x.amount||0),0);
+  return {opening,ins,outs,balance:opening+ins-outs};
+ };
+ window.renderCashFund=function(){
+  const d=read();let from=$('cashFundFrom')?.value||today(),to=$('cashFundTo')?.value||today();if(from>to){const t=from;from=to;to=t;}
+  const opening=ensureDailyOpening(from),moves=arr(d.cashMovements).filter(x=>dateOf(x)>=from&&dateOf(x)<=to),ins=moves.filter(x=>x.type==='IN').reduce((n,x)=>n+Number(x.amount||0),0),outs=moves.filter(x=>x.type==='OUT').reduce((n,x)=>n+Number(x.amount||0),0),balance=opening+ins-outs;
+  const set=(id,v)=>{if($(id))$(id).textContent=v};set('cashFundOpeningLabel',money(opening));set('cashFundInLabel',money(ins));set('cashFundOutLabel',money(outs));set('cashFundBalanceLabel',money(balance));set('cashFundSalesLabel',money(0));set('cashFundManualInLabel',money(ins));set('cashFundExpenseLabel',money(outs));set('cashFundPeriodBalanceLabel',money(balance));
+  const rows=moves.slice().sort((a,b)=>(dateOf(b)+String(b.time||'')).localeCompare(dateOf(a)+String(a.time||'')));
+  if($('cashFundRows'))$('cashFundRows').innerHTML=rows.map(x=>`<tr><td>${escape(dateOf(x))} ${escape(x.time||'')}</td><td>Kas ${x.type==='IN'?'Masuk':'Keluar'}</td><td>${escape(x.note||'-')}</td><td>${escape(x.cashier||'-')}</td><td>${x.type==='IN'?'+':'-'}${money(x.amount)}</td></tr>`).join('')||'<tr><td colspan="5">Belum ada transaksi kas pada periode ini.</td></tr>';
+  if($('cashFundOpeningInput'))$('cashFundOpeningInput').value=String(opening);
+ };
+ // Opening cash setting is saved against selected day, never as a rolling lifetime balance.
+ $('saveCashFundOpening')?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();const date=$('cashFundFrom')?.value||today(),v=Number($('cashFundOpeningInput')?.value||0);if(!Number.isFinite(v)||v<0)return alert('Nominal saldo awal tidak valid.');const d=read();d.cashFundOpenings=d.cashFundOpenings||{};d.cashFundOpenings[date]=v;d.cashFundOpeningUpdatedAt=new Date().toISOString();d.cashFundOpeningUpdatedBy=actor(d);write(d);renderCashFund();if($('cashFundOpeningStatus'))$('cashFundOpeningStatus').textContent='Saldo awal tersimpan untuk '+date+'.';},true);
+ // Filter all existing cash history on selected dates; initialize today's opening at zero.
+ ensureDailyOpening(today());
+ let observedCashDate=today();setInterval(()=>{const currentDate=today();if(currentDate!==observedCashDate){const old=observedCashDate;observedCashDate=currentDate;if($('cashFundFrom')?.value===old&&$('cashFundTo')?.value===old){$('cashFundFrom').value=currentDate;$('cashFundTo').value=currentDate;}ensureDailyOpening(currentDate);renderCashFund();}},30000);
+ ['cashFundFrom','cashFundTo'].forEach(id=>$(id)?.addEventListener('change',()=>renderCashFund()));
+
+ // Every new transaction records the authenticated account and selected shift. Old records remain untouched.
+ function tagNewSales(){const d=read(),name=actor(d),role=d.staff?.role||d.staff?.accessRole||'',shift=shiftOf(d);let changed=false;arr(d.sales).forEach(s=>{if(!s.loginName&&name&&dateOf(s)>=today()){s.loginName=name;s.loginRole=role;s.loginShift=shift;changed=true;} });if(changed)write(d);}
+ tagNewSales();
+
+ // Render the legacy category as Pengeluaran without rewriting historic transaction records.
+ function relabel(){
+  const roots=[$('pengeluaran'),$('laporan')].filter(Boolean);roots.forEach(root=>{root.querySelectorAll('*').forEach(el=>{if(el.children.length===0&&el.textContent.includes('Operasional'))el.textContent=el.textContent.replace(/Operasional/g,'Pengeluaran');if(el.tagName==='INPUT'&&el.value==='Operasional')el.value='Pengeluaran';});});
+ }
+ const observer=new MutationObserver(()=>{relabel();});observer.observe(document.body,{childList:true,subtree:true,characterData:true});relabel();
+ // For newly entered expenses, use the requested category name.
+ if($('ec'))$('ec').value='Pengeluaran';
+
+ // Dashboard online/offline indicator. Browser online state is not proof of server acknowledgement.
+ function statusPanel(){let host=$('kasir');if(!host)return;let box=$('jawaraHybridStatus');if(!box){box=document.createElement('div');box.id='jawaraHybridStatus';box.className='panel';host.appendChild(box);}const online=navigator.onLine,c=cfg(),ready=!!(c.endpoint&&c.token),sent=Number(localStorage.getItem('jawara_last_backup_sent_v1')||0);box.innerHTML=`<b>Status Koneksi POS</b><p style="margin:7px 0"><strong>${online?'ONLINE':'OFFLINE'}</strong> — ${online?(ready?'Tersambung internet; sinkronisasi dapat dikirim.':'Internet tersedia; konfigurasi Drive belum lengkap.'):'Tersimpan Lokal, akan sync saat online'}</p><small>${online?'Catatan: status online menunjukkan koneksi perangkat; konfirmasi server Google Drive bergantung respons Apps Script.':'Transaksi tetap disimpan pada perangkat ini.'}</small><p style="margin:7px 0 0">Backup Terakhir: ${sent?new Date(sent).toLocaleString('id-ID')+' - Permintaan dikirim':'Belum Backup'}</p>`;}
+ window.addEventListener('online',()=>{statusPanel();backupNow('online');});window.addEventListener('offline',statusPanel);
+
+ // Local-first full snapshot backup. Google Apps Script endpoint accepts complete {data: db} payloads.
+ let backupBusy=false,backupQueued=false;
+ function snapshot(){const d=read();return {...d,_jawaraCloudConfig:cfg(),_backupMeta:{createdAt:new Date().toISOString(),branchId:d.branchId||'jawara-pafesta',branchName:d.branchName||'JAWARA'}};}
+ function downloadBackup(){const data=snapshot(),dt=new Date(),stamp=[String(dt.getDate()).padStart(2,'0'),String(dt.getMonth()+1).padStart(2,'0'),dt.getFullYear(),String(dt.getHours()).padStart(2,'0'),String(dt.getMinutes()).padStart(2,'0')].join('-');const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-jawara-'+stamp+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);}
+ async function backupNow(reason='manual'){
+  if(!navigator.onLine){backupQueued=true;statusPanel();return false;}const c=cfg();if(!c.endpoint||!c.token){backupQueued=true;statusPanel();return false;}if(backupBusy)return false;backupBusy=true;
+  try{const d=read(),payload={token:c.token,branchId:d.branchId||'jawara-pafesta',branchName:d.branchName||'JAWARA',data:snapshot()};
+   // Apps Script's doPost accepts text/plain. no-cors avoids preflight; browser cannot expose server response.
+   await fetch(c.endpoint,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),keepalive:true});
+   localStorage.setItem('jawara_last_backup_sent_v1',String(Date.now()));localStorage.setItem('jawara_last_backup_reason_v1',reason);backupQueued=false;statusPanel();return true;
+  }catch(err){backupQueued=true;console.warn('Backup Drive ditunda:',err);statusPanel();return false;}finally{backupBusy=false;}
+ }
+ window.jawaraBackupNow=backupNow;
+ // Detect a newly saved closing even when the legacy close button stops event propagation.
+ let lastClosingSignature=JSON.stringify(arr(read().closings).map(x=>x.key+'|'+x.closedAt));
+ try{const baseSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){const result=baseSet.call(this,k,v);if(this===localStorage&&k===DB){try{const fresh=JSON.parse(v),sig=JSON.stringify(arr(fresh.closings).map(x=>x.key+'|'+x.closedAt));if(sig!==lastClosingSignature){lastClosingSignature=sig;setTimeout(()=>backupNow('closing'),900);}}catch(_){}}return result;};}catch(_){}
+ function installBackupButtons(){
+  const targets=[$('laporan'),$('pengaturan')].filter(Boolean);targets.forEach((root,i)=>{let box=root.querySelector('[data-jawara-backup-now]')?.closest('.panel');if(!box){box=document.createElement('div');box.id='jawaraAutoBackupPanel'+i;box.className='panel';box.innerHTML='<h3>Backup Data JAWARA</h3><p>Backup mencakup transaksi, pengeluaran, kas masuk-keluar, stok, laporan, dan closing.</p><button type="button" class="primary" data-jawara-backup-now>Backup Sekarang</button> <button type="button" class="secondary" data-jawara-download-backup>Download Backup JSON</button><small class="muted" data-jawara-backup-status style="display:block;margin-top:8px"></small>';root.appendChild(box);}});
+  document.querySelectorAll('[data-jawara-backup-now]').forEach(b=>{if(b.dataset.bound)return;b.dataset.bound='1';b.addEventListener('click',async()=>{if(!navigator.onLine){downloadBackup();alert('POS sedang offline. Backup JSON diunduh ke perangkat; Drive akan dicoba kembali saat online.');return;}const ok=await backupNow('manual');if(ok)alert('Permintaan backup dikirim ke Google Drive. Karena Apps Script menggunakan mode kompatibilitas browser, status server tidak dapat diverifikasi langsung dari halaman POS.');else{downloadBackup();alert('Backup Drive belum dapat dikirim. File JSON lokal sudah diunduh sebagai pengaman.');}});});
+  document.querySelectorAll('[data-jawara-download-backup]').forEach(b=>{if(b.dataset.bound)return;b.dataset.bound='1';b.addEventListener('click',downloadBackup);});
+ }
+ installBackupButtons();
+ setTimeout(()=>{if(navigator.onLine)backupNow('startup');},12000);
+ setInterval(()=>{if(navigator.onLine)backupNow('interval-30-menit');else backupQueued=true;},30*60*1000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine&&(backupQueued||Date.now()-Number(localStorage.getItem('jawara_last_backup_sent_v1')||0)>30*60*1000))backupNow('resume');});
+ // Closing action: after the original closing handler stores its snapshot, queue mandatory backup.
+ $('clDoClose')?.addEventListener('click',()=>setTimeout(()=>{if(navigator.onLine)backupNow('closing');else{backupQueued=true;downloadBackup();}},1200),false);
+
+ // Free, deterministic, POS-only assistant. No network/API/model calls are made.
+ const outside='Maaf Kak, saya hanya bisa bantu jawab terkait POS JAWARA nya aja ya Kak, karna jika saya menjawab diluar POS, saya bisa di Non Aktifkan oleh pencipta saya yaitu Kak Andre Kak, mohon pengertiannya ya Kak, jangan nanya diluar POS 🙏🏻😭';
+ const greeting='Halo Kak! Saya asisten Andre, developer paling ganteng ☝️🤓. Apa yang bisa saya bantu? Silahkan tanyakan terkait POS JAWARA nya ya Kak!';
+ function dataFor(date){const d=read(),sales=arr(d.sales).filter(x=>dateOf(x)===date&&!['void','cancelled','canceled','batal'].includes(String(x.status||'').toLowerCase())),expenses=arr(d.expenses).filter(x=>dateOf(x)===date),moves=arr(d.cashMovements).filter(x=>dateOf(x)===date),sum=(a,f)=>a.filter(f).reduce((n,x)=>n+Number(x.total??x.amount??0),0),revenue=sum(sales,()=>true),cash=sum(sales,x=>String(x.method||'').toLowerCase()==='tunai'),qris=sum(sales,x=>String(x.method||'').toLowerCase()==='qris'),expense=sum(expenses,()=>true),cashExpense=sum(expenses,x=>String(x.method||'Tunai').toLowerCase()==='tunai'),opening=Number(d.cashFundOpenings?.[date]??0),cin=sum(moves,x=>x.type==='IN'),cout=sum(moves,x=>x.type==='OUT');return {d,date,sales,expenses,moves,revenue,cash,qris,expense,cashExpense,opening,cin,cout,netDeposit:cash-cashExpense,kasBalance:opening+cin-cout};}
+ function answer(question,date=today()){
+  const q=String(question||'').toLowerCase(),r=dataFor(date),fmt=money;
+  if(/qris/.test(q)&&(/bank|settlement|beda|selisih|masuk/.test(q))){const fee=Math.floor(r.qris*.007),net=r.qris-fee;return `Baik Kak, perbedaan QRIS POS dan uang masuk Bank bisa terjadi dan umumnya wajar karena waktu settlement.\n1. QRIS di POS adalah total transaksi pada tanggal tersebut, sedangkan dana Bank biasanya masuk melalui settlement H+1 / H+2 hari kerja, bukan langsung pada hari transaksi.\n2. Estimasi potongan MDR 0,7%. Dari data POS tanggal ${date}: Total QRIS ${fmt(r.qris)} − MDR ${fmt(fee)} = estimasi masuk Bank ${fmt(net)}.\n3. Bank memiliki cut-off. Transaksi QRIS malam sekitar di atas pukul 21.00–22.00 dapat ikut settlement hari kerja berikutnya.\nJadi Kak, selisih waktu dan MDR ini dapat menjelaskan perbedaan. Ini estimasi berdasarkan data POS, bukan konfirmasi mutasi Bank.`;}
+  if(/status|online|offline|sync|sinkron/.test(q))return `Status perangkat saat ini: ${navigator.onLine?'ONLINE':'OFFLINE'}. ${navigator.onLine?'Perangkat terdeteksi memiliki koneksi internet. Sinkronisasi/backup Drive akan dicoba jika URL dan token Apps Script sudah terpasang.':'Transaksi tetap tersimpan lokal di perangkat dan akan dicoba sinkron saat internet kembali.'}`;
+  if(/omzet|penjualan|pendapatan/.test(q))return `Omzet POS tanggal ${date}: ${fmt(r.revenue)}, dari ${r.sales.length} transaksi, Kak.`;
+  if(/transaksi|berapa.*resi|jumlah.*nota/.test(q))return `Jumlah transaksi tanggal ${date}: ${r.sales.length}, Kak.`;
+  if(/pengeluaran|belanja/.test(q)){const top=r.expenses.slice().sort((a,b)=>Number(b.total||b.amount||0)-Number(a.total||a.amount||0))[0];return `Total pengeluaran tanggal ${date}: ${fmt(r.expense)}.${top?` Pengeluaran terbesar: ${top.name||top.note||'Tanpa keterangan'} sebesar ${fmt(top.total||top.amount)}.`:''}`;}
+  if(/setoran|tunai bersih/.test(q))return `Setoran bersih penjualan tunai tanggal ${date}: ${fmt(r.netDeposit)} (penjualan tunai ${fmt(r.cash)} dikurangi pengeluaran tunai ${fmt(r.cashExpense)}), Kak.`;
+  if(/qris/.test(q))return `Total QRIS POS tanggal ${date}: ${fmt(r.qris)}, Kak.`;
+  if(/kas masuk|saldo kas|sisa saldo/.test(q))return `Saldo kas tanggal ${date}: saldo awal ${fmt(r.opening)} + kas masuk ${fmt(r.cin)} − kas keluar ${fmt(r.cout)} = ${fmt(r.kasBalance)}, Kak.`;
+  if(/produk terlaris|produk.*laris|menu terlaris/.test(q)){const map={};r.sales.forEach(s=>arr(s.items).forEach(i=>{const n=i.baseName||i.name||'Menu';map[n]=(map[n]||0)+Number(i.qty||0)}));const top=Object.entries(map).sort((a,b)=>b[1]-a[1])[0];return top?`Produk terlaris tanggal ${date} adalah ${top[0]} sebanyak ${top[1]} item, Kak.`:`Belum ada data produk terjual tanggal ${date}, Kak.`;}
+  if(/ringkas|summary|laporan/.test(q))return `Ringkasan POS tanggal ${date}: omzet ${fmt(r.revenue)}, ${r.sales.length} transaksi, tunai ${fmt(r.cash)}, QRIS ${fmt(r.qris)}, pengeluaran ${fmt(r.expense)}, setoran bersih tunai ${fmt(r.netDeposit)}. Kak bisa tanyakan rincian tertentu bila diperlukan.`;
+  if(/stok|persediaan/.test(q)){const low=arr(r.d.menu).filter(x=>Number(x.stock||0)<=Number(x.minStock??5));return `Data stok saat ini ada ${arr(r.d.menu).length} menu. ${low.length?`Menu yang perlu diperiksa: ${low.slice(0,8).map(x=>`${x.name} (${x.stock})`).join(', ')}.`:'Tidak ada menu di bawah batas stok yang tercatat.'} Kak.`;}
+  if(/backup|cadangan/.test(q))return `Backup mencakup data POS lokal seperti transaksi, pengeluaran, kas masuk-keluar, stok, dan closing. Status koneksi ${navigator.onLine?'online':'offline'}. Kak bisa gunakan tombol Backup Sekarang atau Download Backup JSON.`;
+  if(/cara|bagaimana|pakai|gunakan/.test(q))return 'Baik Kak. Saya bisa bantu menjelaskan alur POS JAWARA seperti input transaksi, pembayaran, laporan, kas masuk-keluar, stok, closing, dan backup. Sebutkan bagian yang ingin Kak periksa.';
+  return outside;
+ }
+ function mountAssistant(){
+  const dash=$('kasir');if(dash&&!$('jawaraAiDashboard')){const box=document.createElement('div');box.id='jawaraAiDashboard';box.className='panel';box.style.cssText='margin-top:14px;border:1px solid #9d2633;background:#11151b;color:#f7f7f7';box.innerHTML=`<h3>AI Assistant</h3><p id="jawaraAiGreeting">${greeting}</p><div id="jawaraAiChat" style="max-height:210px;overflow:auto;white-space:pre-wrap;padding:8px;background:#090b0f;border-radius:8px;margin-bottom:8px"></div><div class="row"><input id="jawaraAiQuestion" placeholder="Tanya AI Assistant tentang data POS..." style="flex:1;min-width:160px"><button type="button" class="primary" id="jawaraAiAsk">Kirim</button></div>`;dash.appendChild(box);}
+  const report=$('laporan');if(report&&!$('jawaraAiReport')){const box=document.createElement('div');box.id='jawaraAiReport';box.className='panel';box.style.cssText='border:1px solid #9d2633;background:#11151b;color:#f7f7f7';box.innerHTML='<h3>AI Assistant</h3><div id="jawaraAiDailySummary" style="white-space:pre-wrap;line-height:1.6"></div>';const daily=$('dailySharePanel');if(daily)daily.insertAdjacentElement('afterend',box);else report.appendChild(box);}
+  if(!$('jawaraAiAsk')||$('jawaraAiAsk').dataset.bound)return;const ask=()=>{const input=$('jawaraAiQuestion'),q=input.value.trim();if(!q)return;const chat=$('jawaraAiChat');if(!chat.dataset.started){chat.textContent=greeting+'\n\n';chat.dataset.started='1';}chat.textContent+='Kak: '+q+'\nAI Assistant: '+answer(q)+'\n\n';chat.scrollTop=chat.scrollHeight;input.value='';};$('jawaraAiAsk').dataset.bound='1';$('jawaraAiAsk').addEventListener('click',ask);$('jawaraAiQuestion')?.addEventListener('keydown',e=>{if(e.key==='Enter')ask();});
+ }
+ function updateAiSummary(){const el=$('jawaraAiDailySummary');if(!el)return;const date=$('dailyReportTo')?.value||$('dailyReportDate')?.value||$('rto')?.value||today();el.textContent=greeting+'\n\n'+answer('ringkasan laporan',date);}
+ mountAssistant();statusPanel();updateAiSummary();
+ ['rfrom','rto','dailyReportFrom','dailyReportTo','dailyReportDate'].forEach(id=>$(id)?.addEventListener('change',()=>{updateAiSummary();}));
+ document.addEventListener('click',e=>{if(e.target.closest('[data-tab="laporan"]'))setTimeout(()=>{mountAssistant();updateAiSummary();installBackupButtons();},100);if(e.target.closest('[data-tab="kasir"]'))setTimeout(()=>{mountAssistant();statusPanel();},100);});
+ setInterval(()=>{statusPanel();updateAiSummary();},60000);
 })();
 </script>
 </body></html>
