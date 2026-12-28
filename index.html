@@ -1044,6 +1044,7 @@ async function receipt(s){window.subtotal=s.subtotal||s.total||0;
   const receiptType=String(s.orderType||'Dine In').toUpperCase()==='TAKE AWAY'?'TAKE AWAY':'DINE IN'+(s.table?' - MEJA '+String(s.table).toUpperCase():'');
   addText(receiptType,'left',true,'large');
   addText('Pelanggan: '+String(s.customerName||s.namaPelanggan||'-').toUpperCase(),'left',true);
+  if(s.catatanPesanan||s.orderNote||s.note)addText('Catatan: '+String(s.catatanPesanan||s.orderNote||s.note),'left',true);
   if(s.complimentary)addText(String(db.complimentaryLabel||'GRATIS OWNER').toUpperCase()+' - COMPLIMENTARY - TEMAN OWNER','left',true,'large');
   addText('Kasir/Bar: '+(s.cashier||'Bar'));
   addText('Shift: '+(s.shift||'-'));
@@ -1079,7 +1080,7 @@ async function receipt(s){window.subtotal=s.subtotal||s.total||0;
  if(window.AndroidPrinter&&typeof window.AndroidPrinter.printReceipt==='function'){try{window.AndroidPrinter.printReceipt(JSON.stringify({...receiptData,printer:printerProfile(),receiptInfo,logoData:db.logoData||null,logoFile:'logo-mokat.png'}));return;}catch(e){console.warn('Android printer bridge:',e);}}
  const w=window.open('','_blank','width=380,height=650');if(!w){alert('Izinkan pop-up untuk mencetak struk.');return;}
  const logoUrl=db.logoData||new URL('logo-mokat.png',location.href).href,info=receiptInfo;
- w.document.write(`<!doctype html><html><head><title>JAWARA POS Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>@page{size:58mm auto;margin:0}body{box-sizing:border-box;width:48mm;margin:0 auto;padding:1mm 0;font:11px monospace;font-style:normal;color:#000;overflow-wrap:anywhere}.receipt-logo{width:23mm;height:23mm;max-width:100%;object-fit:contain;display:block;margin:0 auto 3mm;filter:none}.center{text-align:center}.line{border-top:1px dashed #000;margin:7px 0}.item{display:flex;justify-content:space-between;gap:2mm;width:100%;margin:4px 0;box-sizing:border-box}.item span:first-child{flex:1;min-width:0}.item span:last-child,.item b{white-space:nowrap;text-align:right}.bold{font-weight:bold;font-size:14px}</style></head><body><div class="center"><img class="receipt-logo" src="${logoUrl}" alt="Logo JAWARA"><b style="font-size:16px">JAWARA</b><br>${s.isReprint?'<b>Cetak Ulang</b><br>':''}<small>${esc(branchName)}</small><br><small>Struk Pembelian</small><br><small>${esc(info.address||'')}</small><br><small>WhatsApp: ${esc(info.wa||'')}</small><br><small>IG: ${esc(info.ig||'')}</small></div><div class="line"></div>Tanggal: ${esc(s.date)} ${esc(s.time)}<br>No: ${esc(s.id)}<br><b style="font-size:14px">${esc(String(s.orderType||'Dine In').toUpperCase()==='TAKE AWAY'?'TAKE AWAY':'DINE IN'+(s.table?' - MEJA '+String(s.table).toUpperCase():''))}</b><br><b>Pelanggan: ${esc(String(s.customerName||s.namaPelanggan||'-').toUpperCase())}</b><br>${s.complimentary?`<b>${esc(String(db.complimentaryLabel||'GRATIS OWNER').toUpperCase())} - COMPLIMENTARY - TEMAN OWNER</b><br>`:''}Kasir/Bar: ${esc(s.cashier||'Bar')}<br>Shift: ${esc(s.shift||'-')}<div class="line"></div>${(s.items||[]).map(i=>`<div>${esc(i.name)}</div><div class="item"><span>${i.qty} x ${money(i.price)}</span><b>${money(i.subtotal)}</b></div>${Number(i.discountAmount||0)>0?`<div class="item"><span>Diskon ${esc(i.discountName||'Item')} ${Number(i.discountPercent||0)}%</span><span>-${money(i.discountAmount)}</span></div>`:''}`).join('')}<div class="line"></div><div class="item"><span>Subtotal</span><span>${money(s.subtotal??s.total)}</span></div>${Number(s.discount||0)>0?`<div class="item"><span>${s.voucher&&s.voucher.type==="free1"?"Voucher Free 1":"Diskon / Voucher"}</span><span>-${money(s.discount)}</span></div>`:""}${Number(s.shipping||0)>0?`<div class="item"><span>Ongkos Kirim</span><span>${money(s.shipping)}</span></div>`:""}<div class="item bold"><span>TOTAL</span><span>${money(s.total)}</span></div>${s.note?`<div class="line"></div><div>Catatan: ${esc(s.note)}</div>`:""}<div class="item"><span>Bayar (${esc(s.method)})</span><span>${money(s.cash)}</span></div><div class="item"><span>Kembalian</span><span>${money(s.change)}</span></div><div class="line"></div><div class="center"><b>Terima Kasih</b><br>JAWARA<br><small>${esc(branchName)}</small><br><small>Powered by : ndre_development_program</small></div><br><br>
+ w.document.write(`<!doctype html><html><head><title>JAWARA POS Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>@page{size:58mm auto;margin:0}body{box-sizing:border-box;width:48mm;margin:0 auto;padding:1mm 0;font:11px monospace;font-style:normal;color:#000;overflow-wrap:anywhere}.receipt-logo{width:23mm;height:23mm;max-width:100%;object-fit:contain;display:block;margin:0 auto 3mm;filter:none}.center{text-align:center}.line{border-top:1px dashed #000;margin:7px 0}.item{display:flex;justify-content:space-between;gap:2mm;width:100%;margin:4px 0;box-sizing:border-box}.item span:first-child{flex:1;min-width:0}.item span:last-child,.item b{white-space:nowrap;text-align:right}.bold{font-weight:bold;font-size:14px}</style></head><body><div class="center"><img class="receipt-logo" src="${logoUrl}" alt="Logo JAWARA"><b style="font-size:16px">JAWARA</b><br>${s.isReprint?'<b>Cetak Ulang</b><br>':''}<small>${esc(branchName)}</small><br><small>Struk Pembelian</small><br><small>${esc(info.address||'')}</small><br><small>WhatsApp: ${esc(info.wa||'')}</small><br><small>IG: ${esc(info.ig||'')}</small></div><div class="line"></div>Tanggal: ${esc(s.date)} ${esc(s.time)}<br>No: ${esc(s.id)}<br><b style="font-size:14px">${esc(String(s.orderType||'Dine In').toUpperCase()==='TAKE AWAY'?'TAKE AWAY':'DINE IN'+(s.table?' - MEJA '+String(s.table).toUpperCase():''))}</b><br><b>Pelanggan: ${esc(String(s.customerName||s.namaPelanggan||'-').toUpperCase())}</b><br>${(s.catatanPesanan||s.orderNote||s.note)?`<b>Catatan: ${esc(s.catatanPesanan||s.orderNote||s.note)}</b><br>`:''}${s.complimentary?`<b>${esc(String(db.complimentaryLabel||'GRATIS OWNER').toUpperCase())} - COMPLIMENTARY - TEMAN OWNER</b><br>`:''}Kasir/Bar: ${esc(s.cashier||'Bar')}<br>Shift: ${esc(s.shift||'-')}<div class="line"></div>${(s.items||[]).map(i=>`<div>${esc(i.name)}</div><div class="item"><span>${i.qty} x ${money(i.price)}</span><b>${money(i.subtotal)}</b></div>${Number(i.discountAmount||0)>0?`<div class="item"><span>Diskon ${esc(i.discountName||'Item')} ${Number(i.discountPercent||0)}%</span><span>-${money(i.discountAmount)}</span></div>`:''}`).join('')}<div class="line"></div><div class="item"><span>Subtotal</span><span>${money(s.subtotal??s.total)}</span></div>${Number(s.discount||0)>0?`<div class="item"><span>${s.voucher&&s.voucher.type==="free1"?"Voucher Free 1":"Diskon / Voucher"}</span><span>-${money(s.discount)}</span></div>`:""}${Number(s.shipping||0)>0?`<div class="item"><span>Ongkos Kirim</span><span>${money(s.shipping)}</span></div>`:""}<div class="item bold"><span>TOTAL</span><span>${money(s.total)}</span></div>${s.note?`<div class="line"></div><div>Catatan: ${esc(s.note)}</div>`:""}<div class="item"><span>Bayar (${esc(s.method)})</span><span>${money(s.cash)}</span></div><div class="item"><span>Kembalian</span><span>${money(s.change)}</span></div><div class="line"></div><div class="center"><b>Terima Kasih</b><br>JAWARA<br><small>${esc(branchName)}</small><br><small>Powered by : ndre_development_program</small></div><br><br>
 
 
 
@@ -4781,11 +4782,167 @@ const observer=new MutationObserver(()=>{const a=state();if(!a?.items)return;con
  // Edit modal supports complimentary. Its existing save handler persists method; post-save marks the sale explicitly.
  const addFreeOption=()=>{const sel=$('mokatTxMethod');if(sel&&!Array.from(sel.options).some(o=>o.value==='GRATIS OWNER')){const op=document.createElement('option');op.value='GRATIS OWNER';op.textContent=label();sel.appendChild(op);}if(sel&&!sel.dataset.jawaraFree){sel.dataset.jawaraFree='1';sel.addEventListener('change',()=>{if(sel.value==='GRATIS OWNER'){const sub=Array.from(document.querySelectorAll('.jawara-tx-edit-row')).reduce((a,tr)=>a+Number(tr.querySelector('.mokatTxQty')?.value||0)*(tr.querySelector('.mokatTxFree')?.checked?0:Number(db.menu.find(m=>m.name===tr.querySelector('.mokatTxMenu')?.value)?.price||0)),0);if($('mokatTxDiscount'))$('mokatTxDiscount').value=sub;if($('mokatTxShipping'))$('mokatTxShipping').value=0;if($('mokatTxNewTotal'))$('mokatTxNewTotal').textContent=money(0);}});}};
  new MutationObserver(addFreeOption).observe(document.body,{childList:true,subtree:true});addFreeOption();
- document.addEventListener('click',e=>{if(e.target?.id!=='mokatTxSave'||$('mokatTxMethod')?.value!=='GRATIS OWNER')return;setTimeout(()=>{const sale=(db.sales||[]).find(s=>String(s.id)===String(window.__jawaraEditingSaleId));if(sale){sale.complimentary=true;sale.complimentaryLabel=label();sale.method='GRATIS OWNER';sale.discount=Number(sale.subtotal||0);sale.total=0;sale.cash=0;sale.change=0;save();report();if(typeof profitReport==='function')profitReport();$('txApply')?.click();}},80);},true);
+ document.addEventListener('click',e=>{if(e.target?.id!=='mokatTxSave'||$('mokatTxMethod')?.value!=='GRATIS OWNER'||!window.__jawaraEditOwnerAuthorized)return;setTimeout(()=>{const sale=(db.sales||[]).find(s=>String(s.id)===String(window.__jawaraEditingSaleId));if(sale){sale.complimentary=true;sale.complimentaryLabel=label();sale.method='GRATIS OWNER';sale.discount=Number(sale.subtotal||0);sale.total=0;sale.cash=0;sale.change=0;save();report();if(typeof profitReport==='function')profitReport();$('txApply')?.click();}},80);},true);
  const watch=new MutationObserver(()=>{const x=$('mokatTxEditInfo');if(x){const m=String(x.textContent||'').match(/TS-[A-Z0-9-]+/);if(m)window.__jawaraEditingSaleId=m[0];}});watch.observe(document.body,{childList:true,subtree:true,characterData:true});
  // Keep transaction table's complimentary summary current.
  const updateTxFree=()=>{const from=$('txFrom')?.value||today(),to=$('txTo')?.value||today(),xs=(db.sales||[]).filter(s=>free(s)&&s.date>=from&&s.date<=to);if($('jawaraTxComplimentary'))$('jawaraTxComplimentary').textContent=money(xs.reduce((a,s)=>a+Number(s.subtotal||0),0))+' · '+xs.length+' transaksi';};
  $('txApply')?.addEventListener('click',()=>setTimeout(updateTxFree,0));updateTxFree();
+})();
+</script>
+
+<!-- JAWARA POS: customer metadata + owner discount PIN authorization (additive patch) -->
+<script id="jawara-customer-owner-pin-v2">
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const PIN_KEY='jawara_pin_diskon_owner_v1';
+ const getPin=()=>String(localStorage.getItem(PIN_KEY)||db.pinDiskonOwner||'123456');
+ const setPin=v=>{localStorage.setItem(PIN_KEY,String(v));db.pinDiskonOwner=String(v);save();};
+ const formMeta=()=>({orderType:String(window.jawaraOrderType||'Dine In'),nomorMeja:String($('tableNo')?.value||'').trim(),namaPelanggan:String($('customerName')?.value||'').trim(),catatanPesanan:String($('orderNote')?.value||'').trim()});
+ const mergeMeta=(obj,m)=>Object.assign(obj||{},{orderType:m.orderType||obj?.orderType||'Dine In',table:m.nomorMeja??obj?.table??'',nomorMeja:m.nomorMeja??obj?.nomorMeja??'',customerName:m.namaPelanggan??obj?.customerName??obj?.namaPelanggan??'',namaPelanggan:m.namaPelanggan??obj?.namaPelanggan??obj?.customerName??'',orderNote:m.catatanPesanan??obj?.orderNote??obj?.catatanPesanan??'',catatanPesanan:m.catatanPesanan??obj?.catatanPesanan??obj?.orderNote??''});
+ const typeLine=o=>String(o?.orderType||'Dine In').toUpperCase()==='TAKE AWAY'?'TAKE AWAY':'DINE IN'+((o?.nomorMeja||o?.table)?' - MEJA '+String(o.nomorMeja||o.table).toUpperCase():'');
+ const person=o=>String(o?.namaPelanggan||o?.customerName||'').trim().toUpperCase()||'-';
+ const note=o=>String(o?.catatanPesanan||o?.orderNote||o?.note||'').trim();
+ const ownerPinPrompt=()=>{const v=prompt('Masukkan PIN Otorisasi Diskon Owner - Hanya IT / Manager (4-6 digit):');if(v===null)return false;if(!/^\d{4,6}$/.test(String(v))||String(v)!==getPin()){alert('PIN Salah, Hubungi IT / Manager');return false;}return true;};
+ const auditMeta=()=>({ownerDiscountAuthorized:true,ownerDiscountAuthorization:'Diskon Owner disetujui dengan PIN Manager',ownerDiscountAuthorizedBy:db.staff?.name||'IT / Manager',ownerDiscountAuthorizedAt:new Date().toISOString()});
+
+ if(!$('pinDiskonOwnerInput')){
+  const anchor=$('backupPinSettings')?.parentElement;
+  const box=document.createElement('div');box.className='panel';box.id='jawaraOwnerPinSettings';
+  box.innerHTML='<b>PIN Diskon Owner</b><p class="muted">PIN khusus otorisasi GRATIS OWNER / DISKON OWNER. Terpisah dari PIN Admin, PIN Revisi, dan PIN Backup. Hanya IT / Manager yang boleh mengubahnya.</p><input id="pinDiskonOwnerInput" type="password" inputmode="numeric" minlength="4" maxlength="6" placeholder="PIN baru 4-6 digit"><button type="button" class="secondary" id="savePinDiskonOwner" style="margin-top:8px">Simpan PIN Diskon Owner</button><small id="pinDiskonOwnerStatus" class="muted"></small>';
+  if(anchor)anchor.insertBefore(box,anchor.firstChild);else document.body.appendChild(box);
+ }
+ if(!localStorage.getItem(PIN_KEY)){localStorage.setItem(PIN_KEY,String(db.pinDiskonOwner||'123456'));db.pinDiskonOwner=localStorage.getItem(PIN_KEY);save();}
+ if($('pinDiskonOwnerInput'))$('pinDiskonOwnerInput').value=getPin();
+ $('savePinDiskonOwner')?.addEventListener('click',()=>{
+  const role=String(db.staff?.role||db.staff?.accessRole||'').toLowerCase();
+  if(!/(it|manager|supervisor|owner)/.test(role)){alert('Hanya IT / Manager yang boleh mengubah PIN Diskon Owner.');return;}
+  if(!ownerPinPrompt())return;
+  const v=String($('pinDiskonOwnerInput')?.value||'').trim();
+  if(!/^\d{4,6}$/.test(v)){alert('PIN harus 4-6 digit angka.');return;}
+  localStorage.setItem(PIN_KEY,v);db.pinDiskonOwner=v;save();
+  $('pinDiskonOwnerStatus').textContent='PIN Diskon Owner berhasil disimpan.';alert('PIN Diskon Owner berhasil diperbarui.');
+ });
+
+ // Capture before the legacy complimentary button handler; do not activate on failed PIN.
+ const freeBtn=$('jawaraComplimentaryBtn');
+ if(freeBtn&&!freeBtn.dataset.ownerPinV2){
+  freeBtn.dataset.ownerPinV2='1';
+  freeBtn.addEventListener('click',ev=>{
+   ev.preventDefault();ev.stopImmediatePropagation();
+   if(!ownerPinPrompt()){window.jawaraComplimentaryActive=false;return;}
+   window.jawaraComplimentaryActive=true;window.jawaraOwnerPinAudit=auditMeta();
+   window.mokatOrderMetaState=window.mokatOrderMetaState||{};
+   const sub=Object.entries(cart||{}).reduce((n,[k,q])=>n+Number(menuForCartKey(k)?.price||0)*Number(q||0),0);
+   Object.assign(window.mokatOrderMetaState,{discount:sub,discountLabel:db.complimentaryLabel||'GRATIS OWNER',voucher:{type:'owner_complimentary',label:db.complimentaryLabel||'GRATIS OWNER'}});
+   if(typeof renderCart==='function')renderCart();alert('Otorisasi Diskon Owner berhasil. Total menjadi Rp0.');
+  },true);
+ }
+
+ // Pending save: copy all three values from the live form onto the exact newly saved draft.
+ const oldSaveDraft=window.saveDraft;
+ if(typeof oldSaveDraft==='function'&&!oldSaveDraft.__ownerMetaV2){
+  const wrapped=function(){
+   const meta=formMeta(),before=new Set((db.pending||[]).map(x=>String(x.id))),r=oldSaveDraft.apply(this,arguments);
+   const target=(db.pending||[]).find(x=>!before.has(String(x.id)))||(db.pending||[]).find(x=>String(x.id)===String(currentOrderId));
+   if(target){mergeMeta(target,meta);save();if(typeof renderPending==='function')renderPending();}
+   return r;
+  };wrapped.__ownerMetaV2=true;window.saveDraft=wrapped;
+ }
+
+ // Receipt: merge metadata before either printer implementation reads the object.
+ const oldReceipt=window.receipt;
+ if(typeof oldReceipt==='function'&&!oldReceipt.__ownerMetaV2){
+  const wrapped=async function(s){
+   if(!s)return oldReceipt.apply(this,arguments);
+   const merged=mergeMeta({...s},window.__jawaraCheckoutMeta||formMeta());
+   merged.note=note(merged);
+   if(merged.complimentary||window.jawaraComplimentaryActive){
+    merged.complimentary=true;merged.total=0;merged.cash=0;merged.change=0;merged.method='GRATIS OWNER';
+    merged.discount=Number(merged.subtotal||0);merged.complimentaryLabel=db.complimentaryLabel||'GRATIS OWNER';
+    Object.assign(merged,window.jawaraOwnerPinAudit||{});
+    merged.ownerDiscountAuthorization=merged.ownerDiscountAuthorization||'Diskon Owner disetujui dengan PIN Manager';
+   }
+   return oldReceipt.call(this,merged);
+  };wrapped.__ownerMetaV2=true;window.receipt=wrapped;
+ }
+
+ // Capture the form before checkout clears it; persist onto the exact new transaction.
+ const oldCheckout=window.checkout;
+ if(typeof oldCheckout==='function'&&!oldCheckout.__ownerMetaV2){
+  const wrapped=function(){
+   const meta=formMeta(),before=new Set((db.sales||[]).map(x=>String(x.id)));
+   window.__jawaraCheckoutMeta=meta;
+   try{
+    const r=oldCheckout.apply(this,arguments);
+    const sale=(db.sales||[]).find(x=>!before.has(String(x.id)));
+    if(sale){
+     mergeMeta(sale,meta);
+     if(sale.complimentary||window.jawaraComplimentaryActive){sale.complimentary=true;sale.total=0;sale.cash=0;sale.change=0;sale.method='GRATIS OWNER';sale.discount=Number(sale.subtotal||0);Object.assign(sale,window.jawaraOwnerPinAudit||{});}
+     save();if(typeof report==='function')report();
+    }
+    return r;
+   }finally{window.__jawaraCheckoutMeta=null;}
+  };wrapped.__ownerMetaV2=true;window.checkout=wrapped;
+ }
+
+ // Kitchen ticket uses stored order fields, not blank/global form fields.
+ const oldKitchen=window.kitchenSlipFixed;
+ if(typeof oldKitchen==='function'&&!oldKitchen.__ownerMetaV2){
+  const wrapped=function(order){
+   if(!order){alert('Data pesanan tidak ditemukan.');return;}
+   const o=mergeMeta({...order},{orderType:order.orderType||'Dine In',nomorMeja:order.nomorMeja||order.table||'',namaPelanggan:order.namaPelanggan||order.customerName||'',catatanPesanan:order.catatanPesanan||order.orderNote||order.note||''});
+   o.kitchenHeader=typeLine(o)+' - '+person(o);o.orderNote=note(o);
+   return oldKitchen.call(this,o);
+  };wrapped.__ownerMetaV2=true;window.kitchenSlipFixed=wrapped;window.kitchenSlip=wrapped;
+ }
+
+ // Resume exact saved order and restore name, table and note into their matching fields.
+ const oldRenderPending=window.renderPending;
+ if(typeof oldRenderPending==='function'&&!oldRenderPending.__ownerMetaV2){
+  const wrapped=function(){
+   const r=oldRenderPending.apply(this,arguments),box=$('pendingList');if(!box)return r;
+   box.querySelectorAll('[data-pending-resume]').forEach(btn=>btn.onclick=()=>{
+    const o=(db.pending||[]).find(x=>String(x.id)===String(btn.dataset.pendingResume));if(!o)return;
+    if(Object.keys(cart||{}).length&&!confirm('Keranjang saat ini akan diganti dengan pesanan tersimpan. Lanjutkan?'))return;
+    cart={};(o.items||[]).forEach(i=>{const k=i.cartKey||i.key||(i.baseName||i.name)+(i.variant?'|||'+i.variant:'');if(k)cart[k]=Number(i.qty||0)});
+    currentOrderId=o.id;window.jawaraOrderType=o.orderType||'Dine In';
+    if($('tableNo'))$('tableNo').value=o.nomorMeja||o.table||'';
+    if($('customerName'))$('customerName').value=o.namaPelanggan||o.customerName||'';
+    if($('orderNote'))$('orderNote').value=o.catatanPesanan||o.orderNote||o.note||'';
+    if(typeof renderCart==='function')renderCart();if(typeof updateOrderMeta==='function')updateOrderMeta();
+   });
+   return r;
+  };wrapped.__ownerMetaV2=true;window.renderPending=wrapped;
+ }
+
+ // Add metadata to history rows without changing the underlying sale or revenue totals.
+ const oldReport=window.report;
+ if(typeof oldReport==='function'&&!oldReport.__ownerMetaV2){
+  const wrapped=function(){
+   const r=oldReport.apply(this,arguments);
+   document.querySelectorAll('#salesRows tr').forEach(tr=>{
+    const id=tr.querySelector('[data-print]')?.dataset.print,s=(db.sales||[]).find(x=>String(x.id)===String(id));if(!s)return;
+    const txt=[typeLine(s),'Pelanggan: '+person(s),note(s)?'Catatan: '+note(s):''].filter(Boolean).join(' · ');
+    const cell=tr.children[1];if(cell&&!cell.dataset.ownerMetaV2){cell.dataset.ownerMetaV2='1';cell.innerHTML+='<br><small>'+esc(txt)+'</small>';}
+   });return r;
+  };wrapped.__ownerMetaV2=true;window.report=wrapped;
+ }
+
+ // Require the same owner PIN before editing a transaction into FREE OWNER.
+ document.addEventListener('click',ev=>{
+  const btn=ev.target.closest('#mokatTxSave');if(!btn||$('mokatTxMethod')?.value!=='GRATIS OWNER')return;
+  if(window.__jawaraEditOwnerAuthorized)return;
+  ev.preventDefault();ev.stopImmediatePropagation();
+  if(!ownerPinPrompt())return;
+  window.__jawaraEditOwnerAuthorized=true;
+  const id=window.__jawaraEditingSaleId;
+  setTimeout(()=>{
+   const sale=(db.sales||[]).find(x=>String(x.id)===String(id));
+   if(sale){sale.complimentary=true;sale.method='GRATIS OWNER';sale.total=0;sale.cash=0;sale.change=0;sale.discount=Number(sale.subtotal||0);sale.complimentaryLabel=db.complimentaryLabel||'GRATIS OWNER';Object.assign(sale,auditMeta());save();if(typeof report==='function')report();}
+   window.__jawaraEditOwnerAuthorized=false;
+  },100);
+ },true);
 })();
 </script>
 </body></html>
