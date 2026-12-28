@@ -4815,3 +4815,117 @@ const observer=new MutationObserver(()=>{const a=state();if(!a?.items)return;con
  }catch(err){console.warn('Reset keranjang awal:',err);}
 })();
 </script>
+
+<!-- JAWARA POS: STRICT ID-BASED, READ-ONLY PRINT + PENDING DEDUPLICATION -->
+<script id="jawaraGhostOrderFix20261228">
+(function(){
+ 'use strict';
+ const PENDING_KEY='jawara_pos_pending_v1';
+ const DELETED_KEY='jawara_deleted_pending_ids_v1';
+ let isPrinting=false;
+ const asId=v=>String(v==null?'':v).trim();
+ function readDeleted(){try{const a=JSON.parse(localStorage.getItem(DELETED_KEY)||'[]');return new Set(Array.isArray(a)?a.map(asId):[])}catch(_){return new Set()}}
+ function persistPending(){
+  const data=Array.isArray(db.pending)?db.pending:[];
+  // Save both copies from the same canonical list so an old copy cannot restore removed rows.
+  localStorage.setItem(PENDING_KEY,JSON.stringify(data));
+  if(typeof save==='function')save();
+ }
+ function uniquePending(input){
+  const deleted=readDeleted(),byId=new Map(),noId=[];
+  (Array.isArray(input)?input:[]).forEach(o=>{
+   if(!o||typeof o!=='object')return;
+   const id=asId(o.id);
+   if(!id){noId.push(o);return;}
+   if(deleted.has(id))return;
+   const prev=byId.get(id);
+   // If duplicated IDs contain different snapshots, retain the fuller order, not a stale 1-item snapshot.
+   const score=x=>(Array.isArray(x.items)?x.items.reduce((n,i)=>n+Math.max(0,Number(i.qty)||0),0):0)*1000000+(Number(x.updatedAt||x.savedAt||0)||0);
+   if(!prev||score(o)>score(prev))byId.set(id,o);
+  });
+  return [...byId.values(),...noId];
+ }
+ function normalizePending(){
+  const before=Array.isArray(db.pending)?db.pending:[];
+  const after=uniquePending(before);
+  const changed=after.length!==before.length||after.some((o,i)=>o!==before[i]);
+  db.pending=after;
+  if(changed){try{persistPending()}catch(e){console.warn('Dedup pending tidak dapat disimpan:',e)}}
+ }
+ function findPendingStrict(orderId){
+  const id=asId(orderId);
+  if(!id)return null;
+  normalizePending();
+  return (db.pending||[]).find(o=>asId(o.id)===id)||null;
+ }
+ function lockPrint(button,work){
+  if(isPrinting)return;
+  isPrinting=true;window.isPrinting=true;
+  const oldDisabled=button?button.disabled:false;
+  if(button)button.disabled=true;
+  try{work()}catch(e){console.error('Print POS:',e);alert('Gagal mencetak: '+(e.message||e))}
+  setTimeout(()=>{isPrinting=false;window.isPrinting=false;if(button)button.disabled=oldDisabled},3000);
+ }
+ window.cetakDapur=function(orderId,button){
+  const order=findPendingStrict(orderId);
+  if(!order){alert('Pesanan tidak ditemukan');return false;}
+  if(typeof window.kitchenSlipFixed!=='function'){alert('Fungsi cetak dapur tidak tersedia.');return false;}
+  lockPrint(button,()=>{
+   // Pass an immutable snapshot selected solely by the supplied ID.
+   const snapshot=JSON.parse(JSON.stringify(order));
+   window.kitchenSlipFixed(snapshot);
+  });
+  return true;
+ };
+ window.cetakBill=function(orderId,button){
+  const order=findPendingStrict(orderId);
+  if(!order){alert('Pesanan tidak ditemukan');return false;}
+  const items=(Array.isArray(order.items)?order.items:[]).map(i=>({...i,subtotal:Number(i.subtotal??(Number(i.price||0)*Number(i.qty||0)))}));
+  if(!items.length){alert('Pesanan tidak memiliki item.');return false;}
+  lockPrint(button,()=>{
+   const subtotal=items.reduce((sum,i)=>sum+(Number(i.subtotal)||0),0);
+   const discount=Math.min(subtotal,Math.max(0,Number(order.discount)||0));
+   const shipping=Math.max(0,Number(order.shipping)||0);
+   const receiptData={id:order.id,date:order.date||today(),time:order.time||'',cashier:order.cashier||db.staff?.name||'Bar',shift:order.shift||db.staff?.shift||'',items,subtotal,discount,shipping,note:order.note||'',referral:order.referral||'',voucher:order.voucher||null,total:Math.max(0,subtotal-discount+shipping),method:'BELUM BAYAR',cash:0,change:0,branchName:order.branchName||db.branchName||'JAWARA'};
+   // Receipt rendering only. No save/create/update/load operation is invoked.
+   if(typeof receipt!=='function')throw new Error('Fungsi receipt tidak tersedia.');
+   receipt(receiptData);
+  });
+  return true;
+ };
+ // Wrap renderer to canonicalize by ID and bind print buttons to strict ID-only handlers.
+ if(typeof window.renderPending==='function'&&!window.renderPending.__ghostFixed){
+  const originalRenderPending=window.renderPending;
+  const wrapped=function(){
+   normalizePending();
+   const result=originalRenderPending.apply(this,arguments);
+   const box=document.getElementById('pendingList');
+   if(box){
+    box.querySelectorAll('[data-kitchen-print]').forEach(btn=>{btn.onclick=()=>window.cetakDapur(btn.dataset.kitchenPrint,btn)});
+    box.querySelectorAll('[data-pending-bill]').forEach(btn=>{btn.onclick=()=>window.cetakBill(btn.dataset.pendingBill,btn)});
+    box.querySelectorAll('[data-pending-delete]').forEach(btn=>{btn.onclick=()=>{
+     if(!confirm('Hapus pesanan sementara ini? Pesanan belum dibayar akan dihapus dari daftar.'))return;
+     const id=asId(btn.dataset.pendingDelete);if(!id)return;
+     const deleted=readDeleted();deleted.add(id);
+     try{localStorage.setItem(DELETED_KEY,JSON.stringify([...deleted]));db.pending=(db.pending||[]).filter(o=>asId(o.id)!==id);persistPending();window.renderPending();}
+     catch(e){alert('Gagal menghapus pesanan sementara: '+(e.message||e));}
+    }});
+   }
+   return result;
+  };
+  wrapped.__ghostFixed=true;window.renderPending=wrapped;
+ }
+ // Active kitchen-print control must also resolve the resumed order by ID; never reconstruct from cart.
+ const bindActive=()=>{
+  const btn=document.getElementById('jawaraCurrentKitchenPrint');
+  if(btn&&!btn.dataset.ghostFixed){btn.dataset.ghostFixed='1';btn.onclick=()=>{
+   const id=(typeof currentOrderId!=='undefined'&&currentOrderId)?currentOrderId:'';
+   if(!id){alert('Simpan atau lanjutkan pesanan terlebih dahulu sebelum Cetak Dapur.');return;}
+   window.cetakDapur(id,btn);
+  };}
+ };
+ normalizePending();
+ if(typeof window.renderPending==='function')window.renderPending();
+ bindActive();setTimeout(bindActive,500);setTimeout(bindActive,1500);
+})();
+</script>
