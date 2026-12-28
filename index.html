@@ -786,7 +786,7 @@ function testPrinter(){
  const baseTotal=total;
  function currentDiscount(){return 0;}
  window.JAWARA_DRAFT_META={
-  get:function(){return {discount:0,discountLabel:'',shipping:Math.max(0,Number(orderMeta.shipping)||0),note:orderMeta.note||'',referral:orderMeta.referral||'',voucher:null};},
+  get:function(){var active=window.mokatOrderMetaState&&typeof window.mokatOrderMetaState==='object'?window.mokatOrderMetaState:{};return {discount:Math.max(0,Number(active.discount)||0),discountLabel:active.discountLabel||'',shipping:Math.max(0,Number(active.shipping??orderMeta.shipping)||0),note:active.note??orderMeta.note??'',referral:active.referral??orderMeta.referral??'',voucher:active.voucher||orderMeta.voucher||null};},
   reset:function(){orderMeta={discount:0,discountLabel:'',shipping:0,note:'',referral:'',voucher:null};updateOrderMeta();}
  };
  total=function(){
@@ -1145,7 +1145,7 @@ function saveDraft(){
  const meta=window.JAWARA_DRAFT_META&&typeof window.JAWARA_DRAFT_META.get==='function'
   ?window.JAWARA_DRAFT_META.get(subtotal)
   :{discount:0,discountLabel:'',shipping:0,note:'',referral:'',voucher:null};
- const discount=0,shipping=Math.max(0,Number(meta.shipping)||0);
+ const discount=Math.min(subtotal,Math.max(0,Number(meta.discount)||0)),shipping=Math.max(0,Number(meta.shipping)||0);
  const draft={
   id:currentOrderId||'DRAFT-'+Date.now(),name,orderType:window.jawaraOrderType||'Dine In',table:($('tableNo')?.value||'').trim(),orderNote:($('orderNote')?.value||'').trim(),items,subtotal,discount,
   discountLabel:meta.discountLabel||'',shipping,note:meta.note||'',
@@ -2187,7 +2187,7 @@ $('cfdFullscreen').onclick=()=>{
    }).filter(Boolean);
    if(!items.length)return alert('Item pesanan tidak valid. Periksa keranjang.');
    var meta=getMeta(),sub=items.reduce(function(a,i){return a+i.subtotal;},0);
-   var discount=Math.min(subtotal,Math.max(0,Number(meta.discount)||0)),shipping=meta.shipping;
+   var discount=Math.min(sub,Math.max(0,Number(meta.discount)||0)),shipping=meta.shipping;
    var sale={id:currentOrderId||'BILL-'+Date.now(),date:today(),time:new Date().toLocaleTimeString('id-ID'),cashier:db.staff?.name||'Bar',shift:db.staff?.shift||'',items:items,subtotal:sub,discount:discount,shipping:shipping,note:meta.note||'',referral:meta.referral||'',branchName:db.branchName||'JAWARA',total:Math.max(0,sub-discount+shipping),method:'BELUM BAYAR',cash:0,change:0};
    receipt(sale);
  };
@@ -4739,3 +4739,79 @@ const observer=new MutationObserver(()=>{const a=state();if(!a?.items)return;con
 })();
 </script>
 </body></html>
+
+<!-- JAWARA POS CRITICAL PATCH: safe bill printing, pending metadata, empty cashier on startup -->
+<script id="jawaraCriticalFix20261228">
+(function(){
+ 'use strict';
+ // Subtotal is always the pre-discount sum of valid cart lines.
+ function calculateCartSubtotal(){
+  return Object.entries((typeof cart!=='undefined'&&cart)||{}).reduce(function(sum,pair){
+   var qty=Number(pair[1])||0, menu=(typeof menuForCartKey==='function'?menuForCartKey(pair[0]):null);
+   return sum+(menu&&qty>0?(Number(menu.price)||0)*qty:0);
+  },0);
+ }
+ window.jawaraCalculateSubtotal=calculateCartSubtotal;
+ window.subtotal=calculateCartSubtotal();
+
+ // Update metadata only on an existing pending order. Never create an order here.
+ window.updateOrderMeta=function(orderId,meta){
+  if(arguments.length>=2){
+   var pending=Array.isArray(db.pending)?db.pending:[];
+   var index=pending.findIndex(function(o){return String(o.id)===String(orderId);});
+   if(index<0){alert('Gagal simpan, coba lagi');return false;}
+   var old=pending[index];
+   var next=Object.assign({},old,meta||{});
+   var items=Array.isArray(next.items)?next.items:[];
+   next.subtotal=items.reduce(function(a,i){return a+(Number(i.subtotal??(Number(i.price||0)*Number(i.qty||0)))||0);},0);
+   next.discount=Math.min(next.subtotal,Math.max(0,Number(next.discount)||0));
+   next.total=Math.max(0,next.subtotal-next.discount+(Number(next.shipping)||0));
+   pending[index]=next;
+   try{save();renderPending();return true;}catch(err){pending[index]=old;alert('Gagal simpan, coba lagi');return false;}
+  }
+  var metaEl=document.getElementById('mokatOrderMeta');
+  if(metaEl&&window.JAWARA_DRAFT_META&&typeof window.JAWARA_DRAFT_META.get==='function'){
+   var m=window.JAWARA_DRAFT_META.get()||{};
+   metaEl.textContent='Ongkir: '+money(m.shipping||0)+' · Catatan: '+(m.note||'-')+' · Referral: '+(m.referral||'-');
+  }
+  var totalEl=document.getElementById('total');if(totalEl&&typeof total==='function')totalEl.textContent=money(total());
+  if(typeof change==='function')change();
+  return true;
+ };
+
+ // Printing is read-only and guarded against rapid repeat taps.
+ var isPrinting=false;
+ window.isPrinting=false;
+ var originalBill=window.printBill;
+ window.printBill=function(){
+  if(isPrinting)return;
+  var entries=Object.entries((typeof cart!=='undefined'&&cart)||{});
+  if(!entries.length){alert('Pilih menu terlebih dahulu sebelum mencetak bill.');return;}
+  isPrinting=true;window.isPrinting=true;
+  var btn=document.getElementById('bill'),wasDisabled=btn?btn.disabled:false;
+  if(btn)btn.disabled=true;
+  try{
+   var items=typeof draftItems==='function'?draftItems():[];
+   if(!items.length)throw new Error('Item pesanan tidak valid.');
+   var sub=items.reduce(function(a,i){return a+(Number(i.price)||0)*(Number(i.qty)||0);},0);
+   window.subtotal=sub;
+   var meta=(window.mokatOrderMetaState&&typeof window.mokatOrderMetaState==='object')?window.mokatOrderMetaState:{};
+   var discount=Math.min(sub,Math.max(0,Number(meta.discount)||0));
+   var shipping=Math.max(0,Number(meta.shipping)||0);
+   var sale={id:currentOrderId||'BILL-'+Date.now(),date:today(),time:new Date().toLocaleTimeString('id-ID'),cashier:db.staff?.name||'Bar',shift:db.staff?.shift||'',items:items,subtotal:sub,discount:discount,shipping:shipping,note:meta.note||'',referral:meta.referral||'',voucher:meta.voucher||null,branchName:db.branchName||'JAWARA',total:Math.max(0,sub-discount+shipping),method:'BELUM BAYAR',cash:0,change:0};
+   // receipt() only formats/prints; no saveOrder/createOrder calls here.
+   receipt(sale);
+  }catch(err){console.error('Cetak bill gagal:',err);alert('Gagal membuat bill: '+(err.message||err));}
+  finally{setTimeout(function(){isPrinting=false;window.isPrinting=false;if(btn)btn.disabled=wasDisabled;},3000);}
+ };
+
+ // Ensure the cashier starts as a blank working cart. Saved pending orders remain untouched
+ // and can only be restored by the user's explicit Lanjutkan action.
+ try{
+  cart={};currentOrderId=null;
+  if(document.getElementById('tableNo'))document.getElementById('tableNo').value='';
+  if(document.getElementById('orderNote'))document.getElementById('orderNote').value='';
+  if(typeof renderCart==='function')renderCart();
+ }catch(err){console.warn('Reset keranjang awal:',err);}
+})();
+</script>
