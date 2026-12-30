@@ -464,21 +464,7 @@ body.jawara-menu-open{overflow:hidden!important;}
 <div id="employeeManagementPanel" class="panel" style="margin-top:14px;background:#0b0f15;border:1px solid #343c49"><h3 style="margin:0 0 8px">📁 Folder Nama Karyawan</h3><p class="muted" style="margin:0 0 12px">Setiap karyawan tersimpan dalam folder masing-masing. Tekan nama untuk membuka detailnya.</p><div id="employeeRows" class="employee-folder-list" aria-live="polite"></div></div>
 <small class="muted">Pilih Edit untuk mengganti nama, jabatan, atau PIN. Hapus akun yang sudah tidak bertugas.</small></div><div class="formgrid"><label>Nama Kasir / Bar (otomatis dari login)<br><input id="cashierName" placeholder="Nama kasir / Bar" readonly></label><label>Shift aktif (dipilih saat login)<br><input id="shiftName" type="text" readonly aria-readonly="true" value="Shift 1 (08:00 - 17:00)"></label><label>Jam Shift<br><input id="shiftHours" readonly aria-readonly="true" placeholder="Otomatis mengikuti pilihan shift"></label></div><div class="panel"><b>Informasi Struk</b><p class="muted">Teks di bawah logo dapat diubah dan akan dicetak pada struk.</p><div class="formgrid"><label>Alamat<br><input id="receiptAddress" placeholder="Grand Pafesta Mahastara Terrace LT. 2, Jl. Raya Puncak - Gadog No.20 No.KM.81, Cisarua, Bogor 16750"></label><label>WhatsApp<br><input id="receiptWa" placeholder="0858-8345-0442"></label><label>Instagram<br><input id="receiptIg" placeholder="@sop.sate.jawara"></label></div><button id="saveReceiptInfo" class="secondary" style="margin-top:8px">Simpan Informasi Struk</button><p id="receiptInfoStatus" class="muted"></p></div><div class="panel"><b>Logo Usaha</b><p class="muted">Unggah logo sendiri kapan saja. Logo akan dipakai pada struk 58 mm dan dapat diganti dari tablet.</p><input id="logoUpload" type="file" accept="image/*"><div style="margin-top:10px"><img id="logoPreview" alt="Pratinjau logo" style="max-width:130px;max-height:130px;object-fit:contain;filter:none;image-rendering:auto"></div><button id="resetLogo" class="secondary" style="margin-top:8px">Gunakan logo bawaan</button><p id="logoStatus" class="muted"></p></div><div class="panel"><b>Printer Thermal Bluetooth 58mm</b><p class="muted">Profil Xprinter X58BT II / RPP02N, kertas 58 mm, ESC/POS. Untuk koneksi Bluetooth Classic langsung diperlukan bridge printer Android.</p><div class="formgrid"><label>Profil Printer<br><select id="printerProfile"><option value="gprinter">GPrinter A280 (58mm / ESC-POS)</option><option value="eppos">EPPOS EP58M</option><option value="rongta">Xprinter X58BT II / RPP02N (58mm / ESC-POS)</option></select></label><label>Mode koneksi<br><select id="printerMode"><option value="spp">Bluetooth Classic / SPP (Android)</option><option value="ble">Bluetooth Low Energy (BLE)</option></select></label><label>Lebar kertas<br><select id="printerWidth"><option value="58">58 mm</option></select></label><label>Alamat Bluetooth printer (MAC)<br><input id="printerMac" type="text" placeholder="Contoh: 66:22:E6:B7:F6:25" autocomplete="off"></label></div><div class="row" style="margin-top:10px"><button id="savePrinter" class="secondary">Simpan Profil</button><button id="connectPrinter" class="primary">Hubungkan Printer</button><button id="testPrinter" class="primary">Test Cetak</button></div><p id="printerStatus" class="muted">Printer belum dihubungkan.</p><div class="panel" style="margin-top:12px;background:#fff8ed"><b>Printer Dapur / Kitchen</b><p class="muted">Aktifkan cetak tiket pesanan dapur. Jika APK memiliki bridge printer Android, pesanan QR baru dapat dikirim otomatis. Pada PWA browser, gunakan tombol Cetak Dapur di setiap pesanan untuk membuka dialog cetak.</p><label style="display:flex;gap:10px;align-items:center;margin:10px 0"><input id="kitchenAutoPrint" type="checkbox" style="width:auto"> Cetak otomatis pesanan QR baru (memerlukan bridge Android)</label>
 <label style="display:flex;gap:10px;align-items:center;margin:10px 0"><input id="kitchenEnabled" type="checkbox" style="width:auto" checked> Aktifkan Cetak Dapur</label>
-<label style="display:flex;gap:10px;align-items:center;margin:10px 0"><input id="kitchenDirectAutoPrint" type="checkbox" style="width:auto" checked> Cetak Dapur Langsung Auto Print (tanpa preview)</label><label>Nama printer dapur (identitas)<br><input id="kitchenPrinterName" placeholder="Contoh: Printer Kitchen" /></label><label>Alamat Bluetooth printer (MAC)<br><input id="kitchenPrinterMac" placeholder="Contoh: 00:11:22:33:44:55" /></label>
-<div class="formgrid" style="margin-top:10px">
-<label>Printer Default Dapur<br><input id="printerDapurDefaultName" placeholder="Nama printer dapur"></label>
-<label>MAC Printer Default Dapur<br><input id="printerDapurDefaultMac" placeholder="66:22:E6:B7:F6:25"></label>
-<label>Printer Default Kasir<br><input id="printerKasirDefaultName" placeholder="Nama printer kasir"></label>
-<label>MAC Printer Default Kasir<br><input id="printerKasirDefaultMac" placeholder="66:22:E6:B7:F6:25"></label>
-<label>Ukuran Kertas Default<br><select id="ukuranKertasDefault"><option value="58mm">58mm</option><option value="80mm">80mm</option></select></label>
-</div>
-<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">
-<button type="button" id="saveJawaraPrinterDefaults" class="secondary">Simpan Printer Default</button>
-<button type="button" id="chooseJawaraPrinterDefaults" class="secondary">Pilih Printer Bluetooth</button>
-<button type="button" id="testJawara58mm" class="primary">Test Cetak 58mm</button>
-</div>
-<small id="jawaraPrinterDefaultsStatus" class="muted" style="display:block;margin-top:6px">Printer default belum disimpan.</small>
-<button type="button" id="pairKitchenPrinter" class="secondary" style="margin-top:8px">Pilih Printer Bluetooth Terpasang</button><button type="button" id="saveKitchenPrinter" class="secondary" style="margin-top:8px">Simpan Pengaturan Kitchen</button><small id="kitchenPrinterStatus" class="muted" style="display:block;margin-top:6px"></small></div><small class="muted">Catatan: browser/PWA biasa tidak mendapat akses Bluetooth Classic SPP secara langsung. Untuk cetak langsung dari tombol ini, aplikasi harus dijalankan dalam APK Android dengan bridge Bluetooth SPP. Tanpa bridge, Test Cetak membuka dialog cetak Android sebagai alternatif.</small></div><div class="panel" id="branchManagerPanel" hidden><b>Manajemen Multi-Cabang</b><p class="muted">Setiap cabang memiliki data transaksi, stok, kas, karyawan, absensi, dan laporan masing-masing. Pilih cabang aktif untuk mengelola datanya.</p><div class="formgrid"><label>Cabang aktif<select id="branchManagerSelect"></select></label><label>Nama cabang baru<input id="newBranchName" placeholder="Contoh: JAWARA Pafesta"></label></div><div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button type="button" id="switchBranchBtn" class="secondary">Pindah Cabang</button><button type="button" id="addBranchBtn" class="primary">Tambah Cabang</button></div><small id="branchManagerStatus" class="muted"></small></div><div class="panel"><b>Identitas Outlet</b><p class="muted">Outlet aktif: JAWARA Pafesta. Nama ini ditampilkan pada aplikasi dan struk.</p><div class="row"><input id="branchNameInput" placeholder="Nama outlet, contoh: JAWARA Pafesta" style="flex:1"><button id="saveBranchName" class="primary">Simpan Nama Cabang</button></div><small id="branchNameStatus" class="muted"></small></div>
+<label style="display:flex;gap:10px;align-items:center;margin:10px 0"><input id="kitchenDirectAutoPrint" type="checkbox" style="width:auto" checked> Cetak Dapur Langsung Auto Print (tanpa preview)</label><label>Nama printer dapur (identitas)<br><input id="kitchenPrinterName" placeholder="Contoh: Printer Kitchen" /></label><label>Alamat Bluetooth printer (MAC)<br><input id="kitchenPrinterMac" placeholder="Contoh: 00:11:22:33:44:55" /></label><button type="button" id="pairKitchenPrinter" class="secondary" style="margin-top:8px">Pilih Printer Bluetooth Terpasang</button><button type="button" id="saveKitchenPrinter" class="secondary" style="margin-top:8px">Simpan Pengaturan Kitchen</button><small id="kitchenPrinterStatus" class="muted" style="display:block;margin-top:6px"></small></div><small class="muted">Catatan: browser/PWA biasa tidak mendapat akses Bluetooth Classic SPP secara langsung. Untuk cetak langsung dari tombol ini, aplikasi harus dijalankan dalam APK Android dengan bridge Bluetooth SPP. Tanpa bridge, Test Cetak membuka dialog cetak Android sebagai alternatif.</small></div><div class="panel" id="branchManagerPanel" hidden><b>Manajemen Multi-Cabang</b><p class="muted">Setiap cabang memiliki data transaksi, stok, kas, karyawan, absensi, dan laporan masing-masing. Pilih cabang aktif untuk mengelola datanya.</p><div class="formgrid"><label>Cabang aktif<select id="branchManagerSelect"></select></label><label>Nama cabang baru<input id="newBranchName" placeholder="Contoh: JAWARA Pafesta"></label></div><div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button type="button" id="switchBranchBtn" class="secondary">Pindah Cabang</button><button type="button" id="addBranchBtn" class="primary">Tambah Cabang</button></div><small id="branchManagerStatus" class="muted"></small></div><div class="panel"><b>Identitas Outlet</b><p class="muted">Outlet aktif: JAWARA Pafesta. Nama ini ditampilkan pada aplikasi dan struk.</p><div class="row"><input id="branchNameInput" placeholder="Nama outlet, contoh: JAWARA Pafesta" style="flex:1"><button id="saveBranchName" class="primary">Simpan Nama Cabang</button></div><small id="branchNameStatus" class="muted"></small></div>
 <div class="panel" id="mokatPromoSettings"><h3>Pengaturan Khusus Diskon & Voucher</h3><div class="formgrid" style="margin:10px 0"><label>Nama Label Gratis<input id="jawaraComplimentaryLabel" maxlength="40" placeholder="GRATIS OWNER"></label><button type="button" class="secondary" id="jawaraSaveComplimentaryLabel">Simpan Nama Label Gratis</button></div><p class="muted">Atur program promosi. Perubahan hanya dapat disimpan setelah verifikasi PIN Admin.</p><div class="formgrid"><label>Nama Voucher Gratis<input id="promoFreeName" placeholder="Contoh: Promo Beli 10 Gratis 1"></label><label><input type="checkbox" id="promoFreeEnabled" checked> Aktifkan voucher gratis</label><label>Minimal jumlah item dibeli<input type="number" id="promoFreeMin" min="1" step="1" value="10"></label><label>Jumlah item gratis<input type="number" id="promoFreeQty" min="1" step="1" value="1"></label><label>Nama Voucher Potongan<input id="promo50Name" placeholder="Contoh: Voucher Hemat 50 Ribu"></label><label><input type="checkbox" id="promo50Enabled"> Aktifkan voucher potongan</label><label>Nominal Voucher (Rp)<input type="number" id="promo50Amount" min="1" step="1000" value="50000"></label><label>Minimal pembelian Voucher (Rp)<input type="number" id="promo50Min" min="0" step="1000" value="0"></label><label>Nama Program Diskon<input id="promoManualName" placeholder="Contoh: Diskon Grand Opening"></label><label><input type="checkbox" id="promoManualEnabled"> Aktifkan diskon</label><label>Jenis diskon<select id="promoManualType"><option value="fixed">Nominal (Rp)</option><option value="percent">Persentase (%)</option></select></label><label>Nilai diskon<input type="number" id="promoManualValue" min="0" step="1" value="0"></label></div><div class="row" style="margin-top:10px"><button type="button" class="primary" id="savePromoSettings">Simpan Pengaturan Diskon & Voucher</button></div><small id="promoSettingsStatus" class="muted">Voucher Free 1 aktif dengan minimal 10 item. Voucher Rp50.000 nonaktif sampai diaktifkan dan minimal pembeliannya diisi.</small></div><div class="panel"><b>PIN Admin</b><p class="muted">PIN ini tetap digunakan untuk pengaturan dan pengelolaan menu.</p><p><input id="deletePinInput" type="password" placeholder="PIN admin baru"></p><button id="saveDeletePin" class="secondary">Simpan PIN Admin</button></div><div class="panel" id="cashFundAdminSettings"><b>Pengaturan Saldo Kas Awal</b><p class="muted">Atur nominal uang kas fisik awal untuk cabang ini. Semua karyawan dapat menyimpan kas awal tanpa PIN; nama petugas dan waktu perubahan tetap dicatat.</p><label>Nominal saldo kas awal (Rp)<input id="cashFundOpeningInput" type="number" min="0" step="1" placeholder="Contoh: 500000"></label><button type="button" class="secondary" id="saveCashFundOpening" style="margin-top:8px">Simpan Kas Awal (Tanpa PIN)</button><small id="cashFundOpeningStatus" class="muted"></small></div><div class="panel" id="backupPinSettings"><b>PIN Khusus Backup & Pemulihan</b><p class="muted">PIN ini berbeda dari PIN Admin. Bagikan PIN ini kepada karyawan yang diizinkan melakukan backup atau pemulihan data. PIN ini tidak membuka menu pengaturan Admin lainnya.</p><input id="backupPinInput" type="password" inputmode="numeric" placeholder="PIN Backup baru (minimal 4 karakter)"><button type="button" class="secondary" id="saveBackupPin" style="margin-top:8px">Simpan PIN Backup</button><small id="backupPinStatus" class="muted"></small></div><div class="panel"><b>PIN Khusus Revisi / Hapus Transaksi</b><p class="muted">PIN ini terpisah dari PIN admin. Hanya digunakan untuk mengubah atau menghapus transaksi yang sudah dibayar.</p><p><input id="revisionPinInput" type="password" placeholder="PIN revisi baru (minimal 4 karakter)"></p><button id="saveRevisionPin" class="secondary">Simpan PIN Revisi</button><small id="revisionPinStatus" class="muted"></small></div><div class="panel"><b>PIN ke-3 Khusus Kirim Laporan</b><p class="muted">PIN ini berbeda dari PIN Admin dan PIN Revisi. Wajib dimasukkan setiap kali laporan harian akan dibagikan melalui WhatsApp atau email.</p><p><input id="reportPinInput" type="password" inputmode="numeric" placeholder="Buat PIN laporan (minimal 4 karakter)"></p><button id="saveReportPin" class="secondary">Simpan PIN Laporan</button><small id="reportPinStatus" class="muted"></small></div><button id="saveStaff" class="primary" style="margin-top:12px">Simpan Kasir / Shift</button></div></section>
 
 <section id="absensi" class="view"><div class="panel"><h2>Absensi Karyawan</h2><p class="muted">Absensi mandiri semua karyawan pada perangkat POS ini. Tidak perlu logout atau mengganti akun kasir yang sedang aktif.</p>
@@ -1040,7 +1026,7 @@ async function receipt(s){window.subtotal=s.subtotal||s.total||0;
   if(activeBranch&&activeBranch.name)branchName=String(activeBranch.name);
  }catch(branchLookupError){console.warn('Nama cabang aktif tidak dapat dibaca:',branchLookupError);}
  branchName=/^mokat\b/i.test(branchName)?branchName:'JAWARA '+branchName;const receiptData={...s,branchName,outletName:branchName};
- const receiptInfo={...(db.receiptInfo||{}),branchName,outletName:branchName};const paperMm=parseInt(localStorage.getItem('ukuranKertasDefault')||'58mm',10)||58;
+ const receiptInfo={...(db.receiptInfo||{}),branchName,outletName:branchName};
  // Cleanter direct ESC/POS bridge: paperWidth is sent on every job so 58mm is not inherited from the Android print dialog.
  {
   const cleanterContent=[];
@@ -1056,10 +1042,9 @@ async function receipt(s){window.subtotal=s.subtotal||s.total||0;
   addText('Tanggal: '+(s.date||'')+' '+(s.time||''));
   addText('No: '+(s.id||'-'));
   const receiptType=String(s.orderType||'Dine In').toUpperCase()==='TAKE AWAY'?'TAKE AWAY':'DINE IN'+(s.table?' - MEJA '+String(s.table).toUpperCase():'');
-  addText(receiptType,'left',true,'normal');
-  addText('Pelanggan: '+String(s.customerName||s.namaPelanggan||'-').toUpperCase(),'left',false,'normal');
-  if(s.catatanPesanan||s.orderNote||s.note)addText('Catatan: '+String(s.catatanPesanan||s.orderNote||s.note),'left',false,'normal');
-  if(s.complimentary)addText(String(db.complimentaryLabel||'GRATIS OWNER').toUpperCase()+' FREE','left',false,'normal');
+  addText(receiptType,'left',true,'large');
+  addText('Pelanggan: '+String(s.customerName||s.namaPelanggan||'-').toUpperCase(),'left',true);
+  if(s.complimentary)addText(String(db.complimentaryLabel||'GRATIS OWNER').toUpperCase()+' - COMPLIMENTARY - TEMAN OWNER','left',true,'large');
   addText('Kasir/Bar: '+(s.cashier||'Bar'));
   addText('Shift: '+(s.shift||'-'));
   cleanterContent.push({type:'divider'});
@@ -1072,6 +1057,7 @@ async function receipt(s){window.subtotal=s.subtotal||s.total||0;
   cleanterContent.push({type:'row',left:'Subtotal',right:money(s.subtotal??s.total)});
   if(Number(s.discount||0)>0)cleanterContent.push({type:'row',left:(s.voucher&&s.voucher.type==='free1'?'Voucher Free 1':'Diskon / Voucher'),right:'-'+money(s.discount)});
   if(Number(s.shipping||0)>0)cleanterContent.push({type:'row',left:'Ongkos Kirim',right:money(s.shipping)});
+  if(s.complimentary)addText(String(db.complimentaryLabel||'GRATIS OWNER').toUpperCase()+' - COMPLIMENTARY - TEMAN OWNER','left',true,'large');
   cleanterContent.push({type:'row',left:'TOTAL',right:money(s.total),bold:true});
   if(s.note)addText('Catatan: '+s.note);
   cleanterContent.push({type:'row',left:'Bayar ('+(s.method||'-')+')',right:money(s.cash||0)});
@@ -1082,7 +1068,7 @@ async function receipt(s){window.subtotal=s.subtotal||s.total||0;
   addText(branchName,'center');
   addText('Powered by : ndre_development_program','center');
   cleanterContent.push({type:'feed',lines:3});
-  const payload={paperWidth:parseInt(localStorage.getItem('ukuranKertasDefault')||'58mm',10)||58,printerName:localStorage.getItem('printerKasirDefaultName')||db.printer?.name||'58Printer',printerMac:localStorage.getItem('printerKasirDefault')||db.printer?.mac||'66:22:E6:B7:F6:25',cut:true,reference:String(s.id||'JAWARA').slice(0,64),dedupe:!s.isReprint,content:cleanterContent};
+  const payload={paperWidth:58,cut:true,reference:String(s.id||'JAWARA').slice(0,64),dedupe:!s.isReprint,content:cleanterContent};
   const receiptLogoBase64=await loadReceiptLogoBase64();
   if(receiptLogoBase64)payload.content.unshift({type:'image',base64:receiptLogoBase64,align:'center',dither:false});
   fetch('http://localhost:9100/print',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
@@ -1090,10 +1076,10 @@ async function receipt(s){window.subtotal=s.subtotal||s.total||0;
    .catch(error=>{console.error('Cleanter print:',error);alert('Cleanter belum dapat mencetak: '+(error.message||'Pastikan Cleanter aktif, printer terpilih, dan koneksi Bluetooth tersambung.'));});
   return;
  }
- if(window.AndroidPrinter&&typeof window.AndroidPrinter.printReceipt==='function'){try{window.AndroidPrinter.printReceipt(JSON.stringify({...receiptData,printer:printerProfile(),printerName:localStorage.getItem('printerKasirDefaultName')||db.printer?.name||'58Printer',printerMac:localStorage.getItem('printerKasirDefault')||db.printer?.mac||'66:22:E6:B7:F6:25',paperWidth:parseInt(localStorage.getItem('ukuranKertasDefault')||'58mm',10)||58,receiptInfo,logoData:db.logoData||null,logoFile:'logo-mokat.png'}));return;}catch(e){console.warn('Android printer bridge:',e);}}
+ if(window.AndroidPrinter&&typeof window.AndroidPrinter.printReceipt==='function'){try{window.AndroidPrinter.printReceipt(JSON.stringify({...receiptData,printer:printerProfile(),receiptInfo,logoData:db.logoData||null,logoFile:'logo-mokat.png'}));return;}catch(e){console.warn('Android printer bridge:',e);}}
  const w=window.open('','_blank','width=380,height=650');if(!w){alert('Izinkan pop-up untuk mencetak struk.');return;}
  const logoUrl=db.logoData||new URL('logo-mokat.png',location.href).href,info=receiptInfo;
- w.document.write(`<!doctype html><html><head><title>JAWARA POS Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>@page{size:${paperMm}mm auto;margin:0}html,body{box-sizing:border-box;width:${paperMm}mm;max-width:${paperMm}mm;margin:0;padding:4px;font:11px monospace;font-style:normal;color:#000;overflow-wrap:anywhere}.receipt-logo{width:23mm;height:23mm;max-width:100%;object-fit:contain;display:block;margin:0 auto 3mm;filter:none}.center{text-align:center}.line{border-top:1px dashed #000;margin:7px 0}.item{display:flex;justify-content:space-between;gap:2mm;width:100%;margin:4px 0;box-sizing:border-box}.item span:first-child{flex:1;min-width:0}.item span:last-child,.item b{white-space:nowrap;text-align:right}.bold{font-weight:bold;font-size:14px}</style></head><body><div class="center"><img class="receipt-logo" src="${logoUrl}" alt="Logo JAWARA"><b style="font-size:16px">JAWARA</b><br>${s.isReprint?'<b>Cetak Ulang</b><br>':''}<small>${esc(branchName)}</small><br><small>Struk Pembelian</small><br><small>${esc(info.address||'')}</small><br><small>WhatsApp: ${esc(info.wa||'')}</small><br><small>IG: ${esc(info.ig||'')}</small></div><div class="line"></div>Tanggal: ${esc(s.date)} ${esc(s.time)}<br>No: ${esc(s.id)}<br><span style="font-size:12px;font-weight:400;white-space:nowrap">${esc(String(s.orderType||'Dine In').toUpperCase()==='TAKE AWAY'?'TAKE AWAY':'DINE IN'+((s.nomorMeja||s.table)?' - MEJA '+String(s.nomorMeja||s.table).toUpperCase():''))}</span><br><span style="font-size:12px;font-weight:400">Pelanggan: ${esc(String(s.customerName||s.namaPelanggan||'-').toUpperCase())}</span><br>${(s.catatanPesanan||s.orderNote||s.note)?`<b>Catatan: ${esc(s.catatanPesanan||s.orderNote||s.note)}</b><br>`:''}${s.complimentary?`<span style="font-size:12px;font-weight:400">${esc(String(db.complimentaryLabel||'GRATIS OWNER').toUpperCase())} FREE</span><br>`:''}Kasir/Bar: ${esc(s.cashier||'Bar')}<br>Shift: ${esc(s.shift||'-')}<div class="line"></div>${(s.items||[]).map(i=>`<div>${esc(i.name)}</div><div class="item"><span>${i.qty} x ${money(i.price)}</span><b>${money(i.subtotal)}</b></div>${Number(i.discountAmount||0)>0?`<div class="item"><span>Diskon ${esc(i.discountName||'Item')} ${Number(i.discountPercent||0)}%</span><span>-${money(i.discountAmount)}</span></div>`:''}`).join('')}<div class="line"></div><div class="item"><span>Subtotal</span><span>${money(s.subtotal??s.total)}</span></div>${Number(s.discount||0)>0?`<div class="item"><span>${s.voucher&&s.voucher.type==="free1"?"Voucher Free 1":"Diskon / Voucher"}</span><span>-${money(s.discount)}</span></div>`:""}${Number(s.shipping||0)>0?`<div class="item"><span>Ongkos Kirim</span><span>${money(s.shipping)}</span></div>`:""}<div class="item bold"><span>TOTAL</span><span>${money(s.total)}</span></div>${s.note?`<div class="line"></div><div>Catatan: ${esc(s.note)}</div>`:""}<div class="item"><span>Bayar (${esc(s.method)})</span><span>${money(s.cash)}</span></div><div class="item"><span>Kembalian</span><span>${money(s.change)}</span></div><div class="line"></div><div class="center"><b>Terima Kasih</b><br>JAWARA<br><small>${esc(branchName)}</small><br><small>Powered by : ndre_development_program</small></div><br><br>
+ w.document.write(`<!doctype html><html><head><title>JAWARA POS Receipt</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>@page{size:58mm auto;margin:0}body{box-sizing:border-box;width:48mm;margin:0 auto;padding:1mm 0;font:11px monospace;font-style:normal;color:#000;overflow-wrap:anywhere}.receipt-logo{width:23mm;height:23mm;max-width:100%;object-fit:contain;display:block;margin:0 auto 3mm;filter:none}.center{text-align:center}.line{border-top:1px dashed #000;margin:7px 0}.item{display:flex;justify-content:space-between;gap:2mm;width:100%;margin:4px 0;box-sizing:border-box}.item span:first-child{flex:1;min-width:0}.item span:last-child,.item b{white-space:nowrap;text-align:right}.bold{font-weight:bold;font-size:14px}</style></head><body><div class="center"><img class="receipt-logo" src="${logoUrl}" alt="Logo JAWARA"><b style="font-size:16px">JAWARA</b><br>${s.isReprint?'<b>Cetak Ulang</b><br>':''}<small>${esc(branchName)}</small><br><small>Struk Pembelian</small><br><small>${esc(info.address||'')}</small><br><small>WhatsApp: ${esc(info.wa||'')}</small><br><small>IG: ${esc(info.ig||'')}</small></div><div class="line"></div>Tanggal: ${esc(s.date)} ${esc(s.time)}<br>No: ${esc(s.id)}<br><b style="font-size:14px">${esc(String(s.orderType||'Dine In').toUpperCase()==='TAKE AWAY'?'TAKE AWAY':'DINE IN'+(s.table?' - MEJA '+String(s.table).toUpperCase():''))}</b><br><b>Pelanggan: ${esc(String(s.customerName||s.namaPelanggan||'-').toUpperCase())}</b><br>${s.complimentary?`<b>${esc(String(db.complimentaryLabel||'GRATIS OWNER').toUpperCase())} - COMPLIMENTARY - TEMAN OWNER</b><br>`:''}Kasir/Bar: ${esc(s.cashier||'Bar')}<br>Shift: ${esc(s.shift||'-')}<div class="line"></div>${(s.items||[]).map(i=>`<div>${esc(i.name)}</div><div class="item"><span>${i.qty} x ${money(i.price)}</span><b>${money(i.subtotal)}</b></div>${Number(i.discountAmount||0)>0?`<div class="item"><span>Diskon ${esc(i.discountName||'Item')} ${Number(i.discountPercent||0)}%</span><span>-${money(i.discountAmount)}</span></div>`:''}`).join('')}<div class="line"></div><div class="item"><span>Subtotal</span><span>${money(s.subtotal??s.total)}</span></div>${Number(s.discount||0)>0?`<div class="item"><span>${s.voucher&&s.voucher.type==="free1"?"Voucher Free 1":"Diskon / Voucher"}</span><span>-${money(s.discount)}</span></div>`:""}${Number(s.shipping||0)>0?`<div class="item"><span>Ongkos Kirim</span><span>${money(s.shipping)}</span></div>`:""}<div class="item bold"><span>TOTAL</span><span>${money(s.total)}</span></div>${s.note?`<div class="line"></div><div>Catatan: ${esc(s.note)}</div>`:""}<div class="item"><span>Bayar (${esc(s.method)})</span><span>${money(s.cash)}</span></div><div class="item"><span>Kembalian</span><span>${money(s.change)}</span></div><div class="line"></div><div class="center"><b>Terima Kasih</b><br>JAWARA<br><small>${esc(branchName)}</small><br><small>Powered by : ndre_development_program</small></div><br><br>
 
 
 
@@ -1187,7 +1173,7 @@ function printBill(){let items=draftItems(); let subtotal=baseTotal();window.sub
 function checkout(){let arr=Object.entries(cart);if(!arr.length)return alert('Pilih menu terlebih dahulu.');let sum=total(),method=$('pay').value,cash=Number($('cash').value||0);if(method==='Tunai'&&cash<sum)return alert('Uang diterima belum mencukupi.');
  let ingredientUsage=[];for(const [key,q] of arr){const m=menuForCartKey(key);(db.recipes?.[m?.name]||[]).forEach(r=>{const ing=db.ingredients.find(x=>x.name.toLowerCase()===r.ingredient.toLowerCase());if(ing&&ing.trackStock){const factor=unitFactor(r.unit,ing.unit);if(!factor)return;ingredientUsage.push({ingredient:ing.name,qty:Number(r.qty||0)*q*factor});}})}
  const usageTotals={};ingredientUsage.forEach(x=>usageTotals[x.ingredient]=(usageTotals[x.ingredient]||0)+x.qty);for(const [name,qty] of Object.entries(usageTotals)){const ing=db.ingredients.find(x=>x.name===name);if(ing&&Number(ing.stock||0)+1e-9<qty)return alert('Stok bahan tidak mencukupi: '+name+'. Dibutuhkan '+fmtQty(qty)+' '+ing.unit+', tersedia '+fmtQty(ing.stock)+'. Transaksi belum disimpan.');}
- let s={id:'TS-'+today().replace(/-/g,'')+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,9),createdAt:new Date().toISOString(),date:today(),time:new Date().toLocaleTimeString('id-ID'),cashier:db.staff.name||'Bar',loginName:db.staff.name||'',loginRole:db.staff.role||db.staff.accessRole||'',loginShift:String(db.staff.shift||'').split(' (')[0],shift:(db.staff.shift||'')+(db.staff.hours?' ('+db.staff.hours+')':''),orderType:window.jawaraOrderType||'Dine In',tipePesanan:window.jawaraOrderType||'Dine In',table:($('tableNo')?.value||'').trim(),nomorMeja:($('tableNo')?.value||'').trim(),orderNote:($('orderNote')?.value||'').trim(),catatanPesanan:($('orderNote')?.value||'').trim(),customerName:($('customerName')?.value||'').trim(),namaPelanggan:($('customerName')?.value||'').trim(),lastUpdated:new Date().toISOString(),items:arr.map(([key,q])=>{let m=menuForCartKey(key),p=cartParts(key);return{name:displayMenuName(m)+(p.variant?' ('+p.variant+')':''),baseName:m.name,variant:p.variant,cartKey:key,category:m.category,price:m.price,hpp:Math.round(Number(m.price||0)*0.35),hppPercent:35,qty:q,subtotal:m.price*q}}),total:sum,subtotal:sum,discount:0,shipping:Number(orderMeta.shipping||0),note:orderMeta.note||'',referral:orderMeta.referral||'',branchName:db.branchName||'Megamendung',method,cash:method==='Tunai'?cash:sum,change:method==='Tunai'?cash-sum:0};if(!Array.isArray(db.sales))db.sales=[];const duplicateIndex=db.sales.findIndex(x=>String(x?.id||'')===String(s.id));if(duplicateIndex>=0)db.sales[duplicateIndex]=s;else db.sales.push(s);s.ingredientUsage=Object.entries(usageTotals).map(([ingredient,qty])=>({ingredient,qty}));s.items.forEach(i=>{let m=db.menu.find(x=>x.name===(i.baseName||i.name));if(m)m.stock=Math.max(0,Number(m.stock||0)-i.qty)});Object.entries(usageTotals).forEach(([name,qty])=>{const ing=db.ingredients.find(x=>x.name===name);if(ing)ing.stock=Math.max(0,Number(ing.stock||0)-qty)});if(currentOrderId)db.pending=db.pending.filter(o=>o.id!==currentOrderId);currentOrderId=null;save();cart={};$('cash').value='';renderCart();renderPending();alert('Pembayaran berhasil. Transaksi tersimpan.');receipt(s);menuRender();renderProducts();profitReport();if($('tableNo'))$('tableNo').value='';if($('orderNote'))$('orderNote').value='';if($('customerName'))$('customerName').value='';window.jawaraOrderType='Dine In';}
+ let s={id:'TS-'+today().replace(/-/g,'')+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,9),createdAt:new Date().toISOString(),date:today(),time:new Date().toLocaleTimeString('id-ID'),cashier:db.staff.name||'Bar',loginName:db.staff.name||'',loginRole:db.staff.role||db.staff.accessRole||'',loginShift:String(db.staff.shift||'').split(' (')[0],shift:(db.staff.shift||'')+(db.staff.hours?' ('+db.staff.hours+')':''),orderType:window.jawaraOrderType||'Dine In',table:($('tableNo')?.value||'').trim(),orderNote:($('orderNote')?.value||'').trim(),customerName:($('customerName')?.value||'').trim(),namaPelanggan:($('customerName')?.value||'').trim(),items:arr.map(([key,q])=>{let m=menuForCartKey(key),p=cartParts(key);return{name:displayMenuName(m)+(p.variant?' ('+p.variant+')':''),baseName:m.name,variant:p.variant,cartKey:key,category:m.category,price:m.price,hpp:Math.round(Number(m.price||0)*0.35),hppPercent:35,qty:q,subtotal:m.price*q}}),total:sum,subtotal:sum,discount:0,shipping:Number(orderMeta.shipping||0),note:orderMeta.note||'',referral:orderMeta.referral||'',branchName:db.branchName||'Megamendung',method,cash:method==='Tunai'?cash:sum,change:method==='Tunai'?cash-sum:0};if(!Array.isArray(db.sales))db.sales=[];const duplicateIndex=db.sales.findIndex(x=>String(x?.id||'')===String(s.id));if(duplicateIndex>=0)db.sales[duplicateIndex]=s;else db.sales.push(s);s.ingredientUsage=Object.entries(usageTotals).map(([ingredient,qty])=>({ingredient,qty}));s.items.forEach(i=>{let m=db.menu.find(x=>x.name===(i.baseName||i.name));if(m)m.stock=Math.max(0,Number(m.stock||0)-i.qty)});Object.entries(usageTotals).forEach(([name,qty])=>{const ing=db.ingredients.find(x=>x.name===name);if(ing)ing.stock=Math.max(0,Number(ing.stock||0)-qty)});if(currentOrderId)db.pending=db.pending.filter(o=>o.id!==currentOrderId);currentOrderId=null;save();cart={};$('cash').value='';renderCart();renderPending();alert('Pembayaran berhasil. Transaksi tersimpan.');receipt(s);menuRender();renderProducts();profitReport();if($('tableNo'))$('tableNo').value='';if($('orderNote'))$('orderNote').value='';if($('customerName'))$('customerName').value='';window.jawaraOrderType='Dine In';}
 // Berbagi laporan tidak mengubah data sehingga tidak perlu PIN admin.
 function authorizeReportShare(){return true;}
 function openWhatsAppShare(text){window.location.assign('https://wa.me/?text='+encodeURIComponent(String(text||'')));}
@@ -2969,7 +2955,7 @@ const navStock=document.querySelector('nav [data-tab="stock"]');navStock?.addEve
    const skipStock=!!editingStockIncomplete;
    const ingredientUsage=skipStock?(Array.isArray(s.ingredientUsage)?s.ingredientUsage:[]):computeIngredientUsage(items),stockUsage=skipStock?(Array.isArray(s.stockUsage)?s.stockUsage:[]):computeStockUsage(items),problem=skipStock?'':validateStock(s,items,ingredientUsage,stockUsage);
    if(problem)return alert(problem+' Stok tidak diubah.');
-   const stamp=now(),who=actor();s.lastUpdated=new Date().toISOString();const audit={action:'EDIT',at:stamp,by:who,reason,before:snapshot(s),after:{items:snapshot(items),subtotal,discount,shipping,total,method,cash,change:method==='Tunai'?cash-total:0,stockSkipped:skipStock}};
+   const stamp=now(),who=actor(),audit={action:'EDIT',at:stamp,by:who,reason,before:snapshot(s),after:{items:snapshot(items),subtotal,discount,shipping,total,method,cash,change:method==='Tunai'?cash-total:0,stockSkipped:skipStock}};
    if(!skipStock)applyStockChange(s,items,ingredientUsage,stockUsage,'Koreksi transaksi '+s.id);
    const oldItems=s.items||[];if(!Array.isArray(db.voidLogs))db.voidLogs=[];oldItems.forEach(oldItem=>{const match=items.find(n=>String(n.baseName||n.name)===String(oldItem.baseName||oldItem.name)&&String(n.variant||'')===String(oldItem.variant||''));const removed=Math.max(0,Number(oldItem.qty||0)-Number(match?.qty||0));if(removed>0)db.voidLogs.push({id:'VOID-ITEM-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),type:'VOID_ITEM',date:s.date||dateNow(),time:new Date().toLocaleTimeString('id-ID'),saleId:s.id,itemName:oldItem.name||oldItem.baseName,qty:removed,amount:removed*Number(oldItem.price||0),cashier:who,reason:'Item dikurangi/dihapus saat koreksi transaksi: '+reason});});s.items=items;s.subtotal=subtotal;s.discount=discount;s.shipping=shipping;s.total=total;s.method=method;s.complimentary=(method==='GRATIS OWNER');s.complimentaryLabel=s.complimentary?(db.complimentaryLabel||'GRATIS OWNER'):(s.complimentaryLabel||'');s.cash=cash;s.change=method==='Tunai'?cash-total:0;
    if(!skipStock){s.ingredientUsage=ingredientUsage;s.stockUsage=stockUsage;}else{s.stockAdjustmentSkipped=true;}if(!skipStock){s.date=$('mokatTxReceiptDate')?.value||s.date;s.time=$('mokatTxReceiptTime')?.value||s.time;}s.revisedAt=stamp;s.revisedBy=who;s.revisionNote=reason;s.editCount=Number(s.editCount||0)+1;
@@ -4660,13 +4646,12 @@ const observer=new MutationObserver(()=>{const a=state();if(!a?.items)return;con
  function escHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  function formatTime(order){return order.time||new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});}
  function makeKitchenHtml(order){
-   const paperMm=parseInt(localStorage.getItem('ukuranKertasDefault')||'58mm',10)||58;
    const items=Array.isArray(order.items)?order.items:[];
    const rows=items.map(i=>`<tr><td>${escHtml(i.name||i.baseName||'Menu')}</td><td class="qty">${Math.max(0,Number(i.qty||0))}x</td></tr>`).join('');
    const note=order.orderNote||order.note||'-';
    return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JAWARA Kitchen</title><style>
-   @page{size:${paperMm}mm auto;margin:0}*{box-sizing:border-box}html,body{width:${paperMm}mm;max-width:${paperMm}mm;margin:0;padding:0;color:#000;background:#fff}
-   body{font:12px/1.35 "Courier New",monospace;padding:4px}
+   @page{size:58mm auto;margin:0}*{box-sizing:border-box}html,body{width:58mm;margin:0;padding:0;color:#000;background:#fff}
+   body{font:12px/1.35 "Courier New",monospace;padding:2mm 2.5mm 3mm}
    h2{text-align:center;font-size:14px;margin:0 0 5px;font-weight:900}
    .line{border-top:1px dashed #000;margin:6px 0}
    .meta{margin:2px 0;font-size:11px}
@@ -4677,7 +4662,7 @@ const observer=new MutationObserver(()=>{const a=state();if(!a?.items)return;con
    .note{font-size:14px;font-weight:900;white-space:pre-wrap;overflow-wrap:anywhere;margin:3px 0}
    .cut{text-align:center;letter-spacing:1px;margin-top:10px}
    </style></head><body><h2>JAWARA - KITCHEN</h2><div class="line"></div>
-   <div class="meta" style="font-size:12px;font-weight:400;text-align:center;white-space:nowrap">${escHtml(order.kitchenHeader||((String(order.orderType||'Dine In').toUpperCase()==='TAKE AWAY'?'TAKE AWAY':'DINE IN'+(order.table?' - MEJA '+order.table:''))+' - '+String(order.customerName||order.namaPelanggan||'-').toUpperCase()))}</div>
+   <div class="meta" style="font-size:17px;font-weight:900;text-align:center">${escHtml(order.kitchenHeader||((String(order.orderType||'Dine In').toUpperCase()==='TAKE AWAY'?'TAKE AWAY':'DINE IN'+(order.table?' - MEJA '+order.table:''))+' - '+String(order.customerName||order.namaPelanggan||'-').toUpperCase()))}</div>
    <div class="meta"><b>No Pesanan:</b> ${escHtml(order.name||order.label||order.id||'Pesanan')}</div>
    <div class="meta"><b>Pelanggan:</b> ${escHtml(order.customerName||order.namaPelanggan||'-')}</div>
    ${order.complimentary?`<div class="meta" style="font-size:15px;font-weight:900;text-align:center">${escHtml(order.complimentaryLabel||db.complimentaryLabel||'GRATIS OWNER')} - COMPLIMENTARY - TEMAN OWNER</div>`:''}
@@ -4796,362 +4781,38 @@ const observer=new MutationObserver(()=>{const a=state();if(!a?.items)return;con
  // Edit modal supports complimentary. Its existing save handler persists method; post-save marks the sale explicitly.
  const addFreeOption=()=>{const sel=$('mokatTxMethod');if(sel&&!Array.from(sel.options).some(o=>o.value==='GRATIS OWNER')){const op=document.createElement('option');op.value='GRATIS OWNER';op.textContent=label();sel.appendChild(op);}if(sel&&!sel.dataset.jawaraFree){sel.dataset.jawaraFree='1';sel.addEventListener('change',()=>{if(sel.value==='GRATIS OWNER'){const sub=Array.from(document.querySelectorAll('.jawara-tx-edit-row')).reduce((a,tr)=>a+Number(tr.querySelector('.mokatTxQty')?.value||0)*(tr.querySelector('.mokatTxFree')?.checked?0:Number(db.menu.find(m=>m.name===tr.querySelector('.mokatTxMenu')?.value)?.price||0)),0);if($('mokatTxDiscount'))$('mokatTxDiscount').value=sub;if($('mokatTxShipping'))$('mokatTxShipping').value=0;if($('mokatTxNewTotal'))$('mokatTxNewTotal').textContent=money(0);}});}};
  new MutationObserver(addFreeOption).observe(document.body,{childList:true,subtree:true});addFreeOption();
- document.addEventListener('click',e=>{if(e.target?.id!=='mokatTxSave'||$('mokatTxMethod')?.value!=='GRATIS OWNER'||!window.__jawaraEditOwnerAuthorized)return;setTimeout(()=>{const sale=(db.sales||[]).find(s=>String(s.id)===String(window.__jawaraEditingSaleId));if(sale){sale.complimentary=true;sale.complimentaryLabel=label();sale.method='GRATIS OWNER';sale.discount=Number(sale.subtotal||0);sale.total=0;sale.cash=0;sale.change=0;save();report();if(typeof profitReport==='function')profitReport();$('txApply')?.click();}},80);},true);
+ document.addEventListener('click',e=>{if(e.target?.id!=='mokatTxSave'||$('mokatTxMethod')?.value!=='GRATIS OWNER')return;setTimeout(()=>{const sale=(db.sales||[]).find(s=>String(s.id)===String(window.__jawaraEditingSaleId));if(sale){sale.complimentary=true;sale.complimentaryLabel=label();sale.method='GRATIS OWNER';sale.discount=Number(sale.subtotal||0);sale.total=0;sale.cash=0;sale.change=0;save();report();if(typeof profitReport==='function')profitReport();$('txApply')?.click();}},80);},true);
  const watch=new MutationObserver(()=>{const x=$('mokatTxEditInfo');if(x){const m=String(x.textContent||'').match(/TS-[A-Z0-9-]+/);if(m)window.__jawaraEditingSaleId=m[0];}});watch.observe(document.body,{childList:true,subtree:true,characterData:true});
  // Keep transaction table's complimentary summary current.
  const updateTxFree=()=>{const from=$('txFrom')?.value||today(),to=$('txTo')?.value||today(),xs=(db.sales||[]).filter(s=>free(s)&&s.date>=from&&s.date<=to);if($('jawaraTxComplimentary'))$('jawaraTxComplimentary').textContent=money(xs.reduce((a,s)=>a+Number(s.subtotal||0),0))+' · '+xs.length+' transaksi';};
  $('txApply')?.addEventListener('click',()=>setTimeout(updateTxFree,0));updateTxFree();
 })();
 </script>
-
-<!-- JAWARA POS: customer metadata + owner discount PIN authorization (additive patch) -->
-<script id="jawara-customer-owner-pin-v2">
+<script id="jawara-cashfund-hybrid-wallet-v1">
 (function(){
- 'use strict';
- const $=id=>document.getElementById(id);
- const PIN_KEY='jawara_pin_diskon_owner_v1';
- const getPin=()=>String(localStorage.getItem(PIN_KEY)||db.pinDiskonOwner||'123456');
- const setPin=v=>{localStorage.setItem(PIN_KEY,String(v));db.pinDiskonOwner=String(v);save();};
- const formMeta=()=>({orderType:String(window.jawaraOrderType||'Dine In'),nomorMeja:String($('tableNo')?.value||'').trim(),namaPelanggan:String($('customerName')?.value||'').trim(),catatanPesanan:String($('orderNote')?.value||'').trim()});
- const mergeMeta=(obj,m)=>Object.assign(obj||{},{orderType:m.orderType||obj?.orderType||'Dine In',table:m.nomorMeja??obj?.table??'',nomorMeja:m.nomorMeja??obj?.nomorMeja??'',customerName:m.namaPelanggan??obj?.customerName??obj?.namaPelanggan??'',namaPelanggan:m.namaPelanggan??obj?.namaPelanggan??obj?.customerName??'',orderNote:m.catatanPesanan??obj?.orderNote??obj?.catatanPesanan??'',catatanPesanan:m.catatanPesanan??obj?.catatanPesanan??obj?.orderNote??''});
- const typeLine=o=>String(o?.orderType||'Dine In').toUpperCase()==='TAKE AWAY'?'TAKE AWAY':'DINE IN'+((o?.nomorMeja||o?.table)?' - MEJA '+String(o.nomorMeja||o.table).toUpperCase():'');
- const person=o=>String(o?.namaPelanggan||o?.customerName||'').trim().toUpperCase()||'-';
- const note=o=>String(o?.catatanPesanan||o?.orderNote||o?.note||'').trim();
- const ownerPinPrompt=()=>{const v=prompt('Masukkan PIN Otorisasi Diskon Owner - Hanya IT / Manager (4-6 digit):');if(v===null)return false;if(!/^\d{4,6}$/.test(String(v))||String(v)!==getPin()){alert('PIN Salah, Hubungi IT / Manager');return false;}return true;};
- const auditMeta=()=>({ownerDiscountAuthorized:true,ownerDiscountAuthorization:'Diskon Owner disetujui dengan PIN Manager',ownerDiscountAuthorizedBy:db.staff?.name||'IT / Manager',ownerDiscountAuthorizedAt:new Date().toISOString()});
-
- if(!$('pinDiskonOwnerInput')){
-  const anchor=$('backupPinSettings')?.parentElement;
-  const box=document.createElement('div');box.className='panel';box.id='jawaraOwnerPinSettings';
-  box.innerHTML='<b>PIN Diskon Owner</b><p class="muted">PIN khusus otorisasi GRATIS OWNER / DISKON OWNER. Terpisah dari PIN Admin, PIN Revisi, dan PIN Backup. Hanya IT / Manager yang boleh mengubahnya.</p><input id="pinDiskonOwnerInput" type="password" inputmode="numeric" minlength="4" maxlength="6" placeholder="PIN baru 4-6 digit"><button type="button" class="secondary" id="savePinDiskonOwner" style="margin-top:8px">Simpan PIN Diskon Owner</button><small id="pinDiskonOwnerStatus" class="muted"></small>';
-  if(anchor)anchor.insertBefore(box,anchor.firstChild);else document.body.appendChild(box);
- }
- if(!localStorage.getItem(PIN_KEY)){localStorage.setItem(PIN_KEY,String(db.pinDiskonOwner||'123456'));db.pinDiskonOwner=localStorage.getItem(PIN_KEY);save();}
- if($('pinDiskonOwnerInput'))$('pinDiskonOwnerInput').value=getPin();
- $('savePinDiskonOwner')?.addEventListener('click',()=>{
-  const role=String(db.staff?.role||db.staff?.accessRole||'').toLowerCase();
-  if(!/(it|manager|supervisor|owner)/.test(role)){alert('Hanya IT / Manager yang boleh mengubah PIN Diskon Owner.');return;}
-  if(!ownerPinPrompt())return;
-  const v=String($('pinDiskonOwnerInput')?.value||'').trim();
-  if(!/^\d{4,6}$/.test(v)){alert('PIN harus 4-6 digit angka.');return;}
-  localStorage.setItem(PIN_KEY,v);db.pinDiskonOwner=v;save();
-  $('pinDiskonOwnerStatus').textContent='PIN Diskon Owner berhasil disimpan.';alert('PIN Diskon Owner berhasil diperbarui.');
- });
-
- // Capture before the legacy complimentary button handler; do not activate on failed PIN.
- const freeBtn=$('jawaraComplimentaryBtn');
- if(freeBtn&&!freeBtn.dataset.ownerPinV2){
-  freeBtn.dataset.ownerPinV2='1';
-  freeBtn.addEventListener('click',ev=>{
-   ev.preventDefault();ev.stopImmediatePropagation();
-   if(!ownerPinPrompt()){window.jawaraComplimentaryActive=false;return;}
-   window.jawaraComplimentaryActive=true;window.jawaraOwnerPinAudit=auditMeta();
-   window.mokatOrderMetaState=window.mokatOrderMetaState||{};
-   const sub=Object.entries(cart||{}).reduce((n,[k,q])=>n+Number(menuForCartKey(k)?.price||0)*Number(q||0),0);
-   Object.assign(window.mokatOrderMetaState,{discount:sub,discountLabel:db.complimentaryLabel||'GRATIS OWNER',voucher:{type:'owner_complimentary',label:db.complimentaryLabel||'GRATIS OWNER'}});
-   if(typeof renderCart==='function')renderCart();alert('Otorisasi Diskon Owner berhasil. Total menjadi Rp0.');
-  },true);
- }
-
- // Pending save: copy all three values from the live form onto the exact newly saved draft.
- const oldSaveDraft=window.saveDraft;
- if(typeof oldSaveDraft==='function'&&!oldSaveDraft.__ownerMetaV2){
-  const wrapped=function(){
-   const meta=formMeta(),before=new Set((db.pending||[]).map(x=>String(x.id))),r=oldSaveDraft.apply(this,arguments);
-   const target=(db.pending||[]).find(x=>!before.has(String(x.id)))||(db.pending||[]).find(x=>String(x.id)===String(currentOrderId));
-   if(target){mergeMeta(target,meta);save();if(typeof renderPending==='function')renderPending();}
-   return r;
-  };wrapped.__ownerMetaV2=true;window.saveDraft=wrapped;
- }
-
- // Receipt: merge metadata before either printer implementation reads the object.
- const oldReceipt=window.receipt;
- if(typeof oldReceipt==='function'&&!oldReceipt.__ownerMetaV2){
-  const wrapped=async function(s){
-   if(!s)return oldReceipt.apply(this,arguments);
-   const merged=mergeMeta({...s},window.__jawaraCheckoutMeta||formMeta());
-   merged.note=note(merged);
-   if(merged.complimentary||window.jawaraComplimentaryActive){
-    merged.complimentary=true;merged.total=0;merged.cash=0;merged.change=0;merged.method='GRATIS OWNER';
-    merged.discount=Number(merged.subtotal||0);merged.complimentaryLabel=db.complimentaryLabel||'GRATIS OWNER';
-    Object.assign(merged,window.jawaraOwnerPinAudit||{});
-    merged.ownerDiscountAuthorization=merged.ownerDiscountAuthorization||'Diskon Owner disetujui dengan PIN Manager';
-   }
-   return oldReceipt.call(this,merged);
-  };wrapped.__ownerMetaV2=true;window.receipt=wrapped;
- }
-
- // Capture the form before checkout clears it; persist onto the exact new transaction.
- const oldCheckout=window.checkout;
- if(typeof oldCheckout==='function'&&!oldCheckout.__ownerMetaV2){
-  const wrapped=function(){
-   const meta=formMeta(),before=new Set((db.sales||[]).map(x=>String(x.id)));
-   window.__jawaraCheckoutMeta=meta;
-   try{
-    const r=oldCheckout.apply(this,arguments);
-    const sale=(db.sales||[]).find(x=>!before.has(String(x.id)));
-    if(sale){
-     mergeMeta(sale,meta);
-     if(sale.complimentary||window.jawaraComplimentaryActive){sale.complimentary=true;sale.total=0;sale.cash=0;sale.change=0;sale.method='GRATIS OWNER';sale.discount=Number(sale.subtotal||0);Object.assign(sale,window.jawaraOwnerPinAudit||{});}
-     save();if(typeof report==='function')report();
-    }
-    return r;
-   }finally{window.__jawaraCheckoutMeta=null;}
-  };wrapped.__ownerMetaV2=true;window.checkout=wrapped;
- }
-
- // Kitchen ticket uses stored order fields, not blank/global form fields.
- const oldKitchen=window.kitchenSlipFixed;
- if(typeof oldKitchen==='function'&&!oldKitchen.__ownerMetaV2){
-  const wrapped=function(order){
-   if(!order){alert('Data pesanan tidak ditemukan.');return;}
-   const o=mergeMeta({...order},{orderType:order.orderType||'Dine In',nomorMeja:order.nomorMeja||order.table||'',namaPelanggan:order.namaPelanggan||order.customerName||'',catatanPesanan:order.catatanPesanan||order.orderNote||order.note||''});
-   o.kitchenHeader=typeLine(o)+' - '+person(o);o.orderNote=note(o);
-   return oldKitchen.call(this,o);
-  };wrapped.__ownerMetaV2=true;window.kitchenSlipFixed=wrapped;window.kitchenSlip=wrapped;
- }
-
- // Resume exact saved order and restore name, table and note into their matching fields.
- const oldRenderPending=window.renderPending;
- if(typeof oldRenderPending==='function'&&!oldRenderPending.__ownerMetaV2){
-  const wrapped=function(){
-   const r=oldRenderPending.apply(this,arguments),box=$('pendingList');if(!box)return r;
-   box.querySelectorAll('[data-pending-resume]').forEach(btn=>btn.onclick=()=>{
-    const o=(db.pending||[]).find(x=>String(x.id)===String(btn.dataset.pendingResume));if(!o)return;
-    if(Object.keys(cart||{}).length&&!confirm('Keranjang saat ini akan diganti dengan pesanan tersimpan. Lanjutkan?'))return;
-    cart={};(o.items||[]).forEach(i=>{const k=i.cartKey||i.key||(i.baseName||i.name)+(i.variant?'|||'+i.variant:'');if(k)cart[k]=Number(i.qty||0)});
-    currentOrderId=o.id;window.jawaraOrderType=o.orderType||'Dine In';
-    if($('tableNo'))$('tableNo').value=o.nomorMeja||o.table||'';
-    if($('customerName'))$('customerName').value=o.namaPelanggan||o.customerName||'';
-    if($('orderNote'))$('orderNote').value=o.catatanPesanan||o.orderNote||o.note||'';
-    if(typeof renderCart==='function')renderCart();if(typeof updateOrderMeta==='function')updateOrderMeta();
-   });
-   return r;
-  };wrapped.__ownerMetaV2=true;window.renderPending=wrapped;
- }
-
- // Add metadata to history rows without changing the underlying sale or revenue totals.
- const oldReport=window.report;
- if(typeof oldReport==='function'&&!oldReport.__ownerMetaV2){
-  const wrapped=function(){
-   const r=oldReport.apply(this,arguments);
-   document.querySelectorAll('#salesRows tr').forEach(tr=>{
-    const id=tr.querySelector('[data-print]')?.dataset.print,s=(db.sales||[]).find(x=>String(x.id)===String(id));if(!s)return;
-    const txt=[typeLine(s),'Pelanggan: '+person(s),note(s)?'Catatan: '+note(s):''].filter(Boolean).join(' · ');
-    const cell=tr.children[1];if(cell&&!cell.dataset.ownerMetaV2){cell.dataset.ownerMetaV2='1';cell.innerHTML+='<br><small>'+esc(txt)+'</small>';}
-   });return r;
-  };wrapped.__ownerMetaV2=true;window.report=wrapped;
- }
-
- // Require the same owner PIN before editing a transaction into FREE OWNER.
- document.addEventListener('click',ev=>{
-  const btn=ev.target.closest('#mokatTxSave');if(!btn||$('mokatTxMethod')?.value!=='GRATIS OWNER')return;
-  if(window.__jawaraEditOwnerAuthorized)return;
-  ev.preventDefault();ev.stopImmediatePropagation();
-  if(!ownerPinPrompt())return;
-  window.__jawaraEditOwnerAuthorized=true;
-  const id=window.__jawaraEditingSaleId;
-  setTimeout(()=>{
-   const sale=(db.sales||[]).find(x=>String(x.id)===String(id));
-   if(sale){sale.complimentary=true;sale.method='GRATIS OWNER';sale.total=0;sale.cash=0;sale.change=0;sale.discount=Number(sale.subtotal||0);sale.complimentaryLabel=db.complimentaryLabel||'GRATIS OWNER';Object.assign(sale,auditMeta());save();if(typeof report==='function')report();}
-   window.__jawaraEditOwnerAuthorized=false;
-  },100);
- },true);
-})();
-</script>
-
-<script id="jawara-printer-defaults-58mm-v1">
-(function(){
- 'use strict';
- const $=id=>document.getElementById(id);
- const get=(k,d='')=>{try{return localStorage.getItem(k)||d}catch(_){return d}};
- const put=(k,v)=>localStorage.setItem(k,String(v??''));
- const plugin=()=>window.Capacitor?.Plugins?.JawaraPrinter||null;
- const status=t=>{const e=$('jawaraPrinterDefaultsStatus');if(e)e.textContent=t;const p=$('printerStatus');if(p)p.textContent=t;};
- function defaults(){
-  return {
-   dapurName:get('printerDapurDefaultName',get('kitchenPrinterName','58Printer')),
-   dapurMac:get('printerDapurDefault',get('kitchenPrinterMac','66:22:E6:B7:F6:25')),
-   kasirName:get('printerKasirDefaultName',get('printerDapurDefaultName','58Printer')),
-   kasirMac:get('printerKasirDefault',get('printerDapurDefault','66:22:E6:B7:F6:25')),
-   width:get('ukuranKertasDefault','58mm')
-  };
- }
- function render(){
-  const d=defaults();
-  if($('printerDapurDefaultName'))$('printerDapurDefaultName').value=d.dapurName;
-  if($('printerDapurDefaultMac'))$('printerDapurDefaultMac').value=d.dapurMac;
-  if($('printerKasirDefaultName'))$('printerKasirDefaultName').value=d.kasirName;
-  if($('printerKasirDefaultMac'))$('printerKasirDefaultMac').value=d.kasirMac;
-  if($('ukuranKertasDefault'))$('ukuranKertasDefault').value=d.width;
-  if(typeof db!=='undefined'){
-   db.kitchenPrinter=db.kitchenPrinter||{};
-   db.kitchenPrinter.name=d.dapurName;db.kitchenPrinter.mac=d.dapurMac;
-   db.printer=db.printer||{};db.printer.name=d.kasirName;db.printer.mac=d.kasirMac;db.printer.width=parseInt(d.width,10)||58;
-   if(typeof save==='function')save();
-   if($('kitchenPrinterName'))$('kitchenPrinterName').value=d.dapurName;
-   if($('kitchenPrinterMac'))$('kitchenPrinterMac').value=d.dapurMac;
-   if($('printerMac'))$('printerMac').value=d.kasirMac;
-   if($('printerWidth'))$('printerWidth').value=String(parseInt(d.width,10)||58);
-  }
- }
- function saveDefaults(){
-  const dn=$('printerDapurDefaultName')?.value.trim()||'58Printer';
-  const dm=$('printerDapurDefaultMac')?.value.trim()||'66:22:E6:B7:F6:25';
-  const kn=$('printerKasirDefaultName')?.value.trim()||dn;
-  const km=$('printerKasirDefaultMac')?.value.trim()||dm;
-  const width=$('ukuranKertasDefault')?.value==='80mm'?'80mm':'58mm';
-  if(!/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/i.test(dm)||!/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/i.test(km)){
-   alert('Format MAC harus seperti 66:22:E6:B7:F6:25.');return false;
-  }
-  put('printerDapurDefault',dm);put('printerKasirDefault',km);
-  put('printerDapurDefaultName',dn);put('printerKasirDefaultName',kn);put('ukuranKertasDefault',width);
-  render();
-  // Select the kitchen printer in the native Android bridge when available.
-  const p=plugin();
-  if(p?.selectPrinter){Promise.resolve(p.selectPrinter({address:dm,name:dn})).then(()=>status('Printer dapur '+dn+' dan printer kasir '+kn+' tersimpan. Kertas '+width+'.')).catch(e=>status('Default tersimpan. Pemilihan printer native gagal: '+(e.message||e)));}
-  else status('Default tersimpan. Cetak langsung memerlukan bridge printer Android; browser tidak dapat mengunci pilihan printer sistem.');
-  return true;
- }
- async function choosePaired(){
-  const p=plugin();
-  if(!p?.listPairedDevices){alert('Daftar printer Bluetooth hanya tersedia pada APK Android dengan bridge JawaraPrinter. Isi nama dan MAC printer secara manual.');return;}
-  try{
-   const r=await p.listPairedDevices(),ds=r.devices||[];
-   if(!ds.length){alert('Tidak ada printer Bluetooth terpasang. Pasangkan 58Printer melalui Setelan Bluetooth Android.');return;}
-   const chosen=prompt('Pilih printer Bluetooth:\n'+ds.map((d,i)=>(i+1)+'. '+d.name+' — '+d.address).join('\n'),'1');
-   if(chosen===null)return;const d=ds[Number(chosen)-1];if(!d){alert('Pilihan tidak valid.');return;}
-   $('printerDapurDefaultName').value=d.name||'58Printer';$('printerDapurDefaultMac').value=d.address;
-   $('printerKasirDefaultName').value=d.name||'58Printer';$('printerKasirDefaultMac').value=d.address;
-   saveDefaults();
-  }catch(e){alert('Gagal membaca printer Bluetooth: '+(e.message||e));}
- }
- function receiptTextTest(){
-  return 'JAWARA\nTEST CETAK 58mm\nPRINTER: '+defaults().dapurName+'\nMAC: '+defaults().dapurMac+'\nUKURAN: 58mm\n==============================\nTEST BERHASIL\n\n\n';
- }
- async function test58(){
-  const d=defaults(),p=plugin();
-  if(!saveDefaults())return;
-  status('Menghubungkan ke '+d.dapurName+'...');
-  try{
-   if(p?.selectPrinter)await p.selectPrinter({address:d.dapurMac,name:d.dapurName});
-   const payload={id:'TEST-58MM-'+Date.now(),name:'TEST CETAK 58mm',printerName:d.dapurName,printerMac:d.dapurMac,paperWidth:58,width:58,autoPrint:true,rawText:receiptTextTest(),text:receiptTextTest(),items:[{name:'TEST KERTAS 58mm',qty:1}]};
-   const bridge=window.AndroidPrinter;
-   if(bridge?.printKitchen){await bridge.printKitchen(JSON.stringify(payload));status('Test 58mm dikirim langsung ke '+d.dapurName+'.');return;}
-   if(p?.printKitchen){await p.printKitchen({payload:JSON.stringify(payload)});status('Test 58mm dikirim langsung ke '+d.dapurName+'.');return;}
-   status('Bridge cetak langsung tidak tersedia. Browser akan membuka satu dialog cetak; pilihan printer ditentukan Android.');
-   const w=window.open('','_blank','width=360,height=600');
-   if(!w){alert('Izinkan pop-up untuk fallback cetak.');return;}
-   w.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>@page{size:58mm auto;margin:0}*{box-sizing:border-box}html,body,.struk{width:58mm;max-width:58mm;margin:0;padding:4px;font:12px monospace;color:#000}</style></head><body><div class="struk"><b>JAWARA</b><hr>TEST CETAK 58mm<br>'+d.dapurName+'<br>'+d.dapurMac+'<hr>TEST BERHASIL</div><script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>');
-   w.document.close();
-  }catch(e){status('Test cetak gagal: '+(e.message||e));alert('Test cetak gagal: '+(e.message||e));}
- }
- // Persist selection at startup, preserving every other db field and localStorage key.
- function boot(){
-  const d=defaults();
-  if(!get('printerDapurDefault'))put('printerDapurDefault',d.dapurMac||'66:22:E6:B7:F6:25');
-  if(!get('printerKasirDefault'))put('printerKasirDefault',d.kasirMac||'66:22:E6:B7:F6:25');
-  if(!get('ukuranKertasDefault'))put('ukuranKertasDefault','58mm');
-  render();
-  $('saveJawaraPrinterDefaults')?.addEventListener('click',saveDefaults);
-  $('chooseJawaraPrinterDefaults')?.addEventListener('click',choosePaired);
-  $('testJawara58mm')?.addEventListener('click',test58);
-  // Native bridge adapter always sends the stored kitchen MAC; no fallback to a different paired printer.
-  if(window.AndroidPrinter?.printKitchen&&!window.AndroidPrinter.__jawaraDefaultPinned){
-   const old=window.AndroidPrinter.printKitchen.bind(window.AndroidPrinter);
-   window.AndroidPrinter.printKitchen=payload=>{
-    let o={};try{o=typeof payload==='string'?JSON.parse(payload):{...payload}}catch(_){}
-    const x=defaults();o.printerName=x.dapurName;o.printerMac=x.dapurMac;o.paperWidth=parseInt(x.width,10)||58;o.width=o.paperWidth;
-    return old(JSON.stringify(o));
-   };
-   window.AndroidPrinter.__jawaraDefaultPinned=true;
-  }
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
-})();
-</script>
-<style id="jawara-thermal-58mm-print-css">
-@media print{
- @page{size:58mm auto;margin:0}
- html,body,.struk{width:58mm!important;max-width:58mm!important;margin:0!important;padding:4px!important;box-sizing:border-box!important}
+'use strict';
+const $=id=>document.getElementById(id), moneyFmt=v=>typeof money==='function'?money(v):'Rp'+Number(v||0).toLocaleString('id-ID');
+const nowISO=()=>new Date().toISOString(), dateNow=()=>typeof today==='function'?today():new Date().toISOString().slice(0,10);
+function ensure(){db.cashMovements=Array.isArray(db.cashMovements)?db.cashMovements:[];db.expenses=Array.isArray(db.expenses)?db.expenses:[];db.sales=Array.isArray(db.sales)?db.sales:[];}
+function calc(){ensure();const moves=db.cashMovements, opening=Number(db.cashFundOpening||0), ins=moves.filter(x=>x.type==='IN'&&!x.repayment).reduce((a,x)=>a+Number(x.amount||0),0), outs=moves.filter(x=>x.type==='OUT').reduce((a,x)=>a+Number(x.amount||0),0), petty=opening+ins-outs;const borrowed=moves.filter(x=>x.type==='OUT'&&x.fundingSource==='SALES').reduce((a,x)=>a+Number(x.amount||0),0), repaid=moves.filter(x=>x.repayment).reduce((a,x)=>a+Number(x.amount||0),0), debt=Math.max(0,borrowed-repaid);const sales=db.sales.filter(x=>String(x.method||'').toLowerCase()==='tunai').reduce((a,x)=>a+Number(x.total||0),0);const salesFundExpenses=db.expenses.filter(x=>(x.method||'Tunai')==='Tunai').reduce((a,x)=>a+Number(x.paidFromSales||0),0);const cashSales=Math.max(0,sales-salesFundExpenses);return {opening,ins,outs,petty,debt,sales,cashSales,salesFundExpenses,totalAvailable:Math.max(0,petty)+cashSales};}
+function logMove(obj){db.cashMovements.push({id:'CM-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),date:dateNow(),time:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),cashier:db.staff?.name||'Karyawan',shift:db.staff?.shift||'',createdAt:nowISO(),...obj});}
+function render(){ensure();const s=calc();const put=(id,v)=>{if($(id))$(id).textContent=v};put('cashFundOpeningLabel',moneyFmt(s.opening));put('cashFundInLabel',moneyFmt(s.ins+s.sales));put('cashFundOutLabel',moneyFmt(s.outs+s.salesFundExpenses));put('cashFundBalanceLabel',moneyFmt(s.petty));put('cashFundSalesLabel',moneyFmt(s.sales));put('cashFundManualInLabel',moneyFmt(s.ins));put('cashFundExpenseLabel',moneyFmt(s.outs+s.salesFundExpenses));put('cashFundPeriodBalanceLabel',moneyFmt(s.petty+s.cashSales));put('cashFundDebtLabel',moneyFmt(s.debt));put('cashFundSalesAvailableLabel',moneyFmt(s.cashSales));
+ const from=$('cashFundFrom')?.value||'0000-00-00',to=$('cashFundTo')?.value||'9999-99-99';let rows=[...db.cashMovements.filter(x=>x.date>=from&&x.date<=to).map(x=>({...x,kind:x.repayment?'REPAY':x.type,note:x.note||''})),...db.expenses.filter(x=>x.date>=from&&x.date<=to).map(x=>({date:x.date,time:x.time||'',kind:'EXPENSE',note:(Number(x.paidFromSales||0)>0?'[PINJAM DARI PENJUALAN] ':'')+(x.name||'Pengeluaran'),cashier:x.cashier,amount:x.total}))];rows.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));if($('cashFundRows'))$('cashFundRows').innerHTML=rows.map(x=>`<tr><td>${x.date||'-'} ${x.time||''}</td><td>${x.kind==='IN'?'Kas Masuk':x.kind==='OUT'?'Kas Keluar':x.kind==='REPAY'?'Pengembalian':'Pengeluaran'}</td><td>${String(x.note||'-').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</td><td>${x.cashier||'-'}</td><td>${x.kind==='IN'?'+':'-'}${moneyFmt(x.amount)}</td></tr>`).join('')||'<tr><td colspan="5">Belum ada transaksi kas pada periode ini.</td></tr>';
+ if(typeof expenses==='function')expenses();
 }
-</style>
-
-<script id="jawara-sales-sync-v1">
-(function(){
- 'use strict';
- const DBKEY='jawara_pos_v1', CHANNEL='jawara-pos-sales-sync-v1';
- let channel=null,lastSync=0;
- const $=id=>document.getElementById(id);
- const parse=v=>{try{return JSON.parse(v||'{}')||{}}catch(_){return {}}};
- const stamp=x=>Date.parse(x?.lastUpdated||x?.updatedAt||x?.createdAt||0)||0;
- function mergeSales(local,remote){
-  const map=new Map();
-  [...(Array.isArray(local)?local:[]),...(Array.isArray(remote)?remote:[])].forEach(s=>{
-   if(!s||!s.id)return;
-   const old=map.get(String(s.id));
-   if(!old||stamp(s)>=stamp(old))map.set(String(s.id),s);
-  });
-  return [...map.values()];
- }
- function setStatus(msg){
-  const el=$('jawaraSyncStatus');if(el)el.textContent='Terakhir sinkron: '+msg;
- }
- function refreshFromLocal(){
-  try{
-   const latest=parse(localStorage.getItem(DBKEY));
-   if(!latest||!Array.isArray(latest.sales))return false;
-   const before=JSON.stringify((db.sales||[]).map(x=>[x.id,x.method,x.lastUpdated]));
-   const merged=mergeSales(db.sales,latest.sales);
-   const after=JSON.stringify(merged.map(x=>[x.id,x.method,x.lastUpdated]));
-   if(before!==after){
-    db.sales=merged;
-    // Keep the most recent transaction values while preserving unrelated local database fields.
-    save();
-    if(typeof renderTransactions==='function')renderTransactions();
-    if(typeof report==='function')report();
-    if(typeof profitReport==='function')profitReport();
-   }
-   lastSync=Date.now();setStatus(new Date(lastSync).toLocaleString('id-ID'));return true;
-  }catch(e){console.warn('JAWARA sync lokal:',e);return false;}
- }
- function addControls(){
-  const rows=$('txRows');if(!rows||$('jawaraSyncButton'))return;
-  const panel=rows.closest('.panel')||rows.parentElement;
-  const bar=document.createElement('div');bar.className='row';bar.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0';
-  bar.innerHTML='<button type="button" class="secondary" id="jawaraSyncButton">Refresh Data / Sinkron</button><small id="jawaraSyncStatus">Terakhir sinkron: -</small>';
-  panel.insertBefore(bar,panel.firstChild);
-  $('jawaraSyncButton').addEventListener('click',()=>{refreshFromLocal();setStatus(new Date().toLocaleString('id-ID'));});
- }
- function markTransactions(){
-  if(!Array.isArray(db.sales))return;
-  let changed=false;
-  db.sales.forEach(s=>{if(s&&!s.lastUpdated){s.lastUpdated=s.updatedAt||s.createdAt||new Date().toISOString();changed=true;}});
-  if(changed)save();
- }
- function boot(){
-  markTransactions();addControls();refreshFromLocal();
-  try{channel=new BroadcastChannel(CHANNEL);channel.onmessage=()=>refreshFromLocal();}catch(_){}
-  window.addEventListener('storage',e=>{if(e.key===DBKEY)refreshFromLocal();});
-  window.addEventListener('focus',refreshFromLocal);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshFromLocal();});
-  setInterval(refreshFromLocal,5000);
-  // Broadcast after a database save in this tab. Does not modify data or clear old records.
-  if(typeof save==='function'&&!save.__jawaraBroadcastWrapped){
-   const original=save;
-   const wrapped=function(){const result=original.apply(this,arguments);try{channel?.postMessage({type:'db-updated',at:Date.now()});}catch(_){}return result;};
-   wrapped.__jawaraBroadcastWrapped=true;save=wrapped;
-  }
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else setTimeout(boot,0);
+// Replace summary with a separate petty-cash wallet and a linked sales-cash wallet.
+window.cashFundSummary=calc;window.renderCashFund=render;
+function saveManual(){const type=$('cashFundType')?.value||'IN',amount=Number($('cashFundAmount')?.value||0),note=$('cashFundNote')?.value.trim()||'';if(!Number.isFinite(amount)||amount<=0)return alert('Nominal kas harus lebih dari Rp0.');if(!note)return alert('Keterangan wajib diisi untuk kas masuk maupun kas keluar.');const s=calc();if(type==='OUT'&&amount>s.petty)return alert('Saldo Kas tidak mencukupi untuk kas keluar manual. Saldo Kas: '+moneyFmt(s.petty)+', Cash Penjualan: '+moneyFmt(s.cashSales)+', Total Tersedia: '+moneyFmt(s.totalAvailable)+'. Gunakan Catat Pengeluaran untuk memakai fallback Cash Penjualan.');logMove({type,amount,note,cashier:db.staff?.name||'Karyawan'});save();$('cashFundAmount').value='';$('cashFundNote').value='';if($('cashFundStatus'))$('cashFundStatus').textContent='Transaksi kas berhasil disimpan.';render();}
+function saveExpense(){const name=$('en')?.value.trim()||'',amount=Number($('ep')?.value||0);if(!name)return alert('Isi keperluan pengeluaran.');if(!Number.isFinite(amount)||amount<=0)return alert('Nominal pengeluaran harus lebih dari Rp0.');const s=calc();if(amount>s.totalAvailable)return alert('Saldo gabungan tidak mencukupi. Saldo Kas: '+moneyFmt(s.petty)+', Cash Penjualan: '+moneyFmt(s.cashSales)+', Total Tersedia: '+moneyFmt(s.totalAvailable)+'.');const fromPetty=Math.min(Math.max(0,s.petty),amount),fromSales=amount-fromPetty;const expense={id:'E-'+Date.now(),date:dateNow(),time:new Date().toLocaleTimeString('id-ID'),category:'Pengeluaran',name,qty:1,price:amount,total:amount,method:'Tunai',cashier:db.staff?.name||'Karyawan',paidFromPetty:fromPetty,paidFromSales:fromSales,fundingSource:fromSales>0?'MIXED_OR_SALES':'PETTY',lastUpdated:nowISO()};db.expenses.push(expense);if(fromPetty>0)logMove({type:'OUT',amount:fromPetty,note:'Pengeluaran · '+name,cashier:expense.cashier});if(fromSales>0)logMove({type:'OUT',amount:fromSales,note:'[PINJAM DARI PENJUALAN] Pengeluaran · '+name,fundingSource:'SALES',amountFromSales:fromSales,cashier:expense.cashier});save();$('en').value='';$('ep').value='';render();if(typeof report==='function')report();alert('Pengeluaran tersimpan. '+(fromSales>0?'Sebagian/seluruhnya memakai Cash Penjualan: '+moneyFmt(fromSales):'Dipotong dari Saldo Kas.') );}
+function repay(){const amount=Number($('jawaraRepayAmount')?.value||0),note=$('jawaraRepayNote')?.value.trim()||'',s=calc();if(!Number.isFinite(amount)||amount<=0)return alert('Isi nominal pengembalian yang valid.');if(!note)return alert('Isi keterangan pengembalian.');if(amount>s.debt)return alert('Nominal melebihi sisa pinjaman '+moneyFmt(s.debt)+'.');logMove({type:'IN',repayment:true,amount,note:'[PENGEMBALIAN] '+note,cashier:db.staff?.name||'Karyawan'});save();$('jawaraRepayAmount').value='';$('jawaraRepayNote').value='';render();alert('Pengembalian pinjaman berhasil dicatat.');}
+function init(){const panel=$('cashFundPanel');if(panel&&!$('jawaraRepayPanel')){const box=document.createElement('div');box.id='jawaraRepayPanel';box.className='panel';box.style.margin='12px 0';box.innerHTML='<h3>Pengembalian ke Cash Penjualan / Isi Ulang Kas</h3><div class="kpis"><div class="kpi"><span>Saldo Cash Penjualan tersedia</span><b id="cashFundSalesAvailableLabel">Rp0</b></div><div class="kpi"><span>Sisa Hutang Pinjaman</span><b id="cashFundDebtLabel">Rp0</b></div></div><div class="formgrid"><label>Nominal pengembalian (Rp)<input id="jawaraRepayAmount" type="number" min="1" step="1"></label><label>Keterangan<input id="jawaraRepayNote" maxlength="180" placeholder="Pengembalian pinjaman gas"></label></div><button type="button" class="primary" id="jawaraRepaySave">Simpan Pengembalian</button>';panel.insertBefore(box,panel.querySelector('h3:nth-of-type(1)')||null);}
+ const old=$('cashFundSave');if(old&&!old.dataset.hybridBound){old.dataset.hybridBound='1';old.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();saveManual();},true);}
+ const exp=$('addExpense');if(exp&&!exp.dataset.hybridBound){exp.dataset.hybridBound='1';exp.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();saveExpense();},true);}
+ $('jawaraRepaySave')?.addEventListener('click',repay);const k=$('cashFundPanel');if(k&&!$('cashFundDebtLabel')){const el=document.createElement('div');el.className='kpi';el.innerHTML='<span>Sisa Hutang Pinjaman</span><b id="cashFundDebtLabel">Rp0</b>';k.querySelector('.kpis')?.appendChild(el);}render();}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else setTimeout(init,0);
+ window.addEventListener('focus',render);
 })();
-</script>
-<style id="jawara-compact-receipt-css">
-@media print{
- .receipt-header,.kitchen-header{font-size:12px!important;font-weight:400!important;white-space:nowrap!important}
-}
-</style>
-</body></html>
+</script></body></html>
 
 <!-- JAWARA POS CRITICAL PATCH: safe bill printing, pending metadata, empty cashier on startup -->
 <script id="jawaraCriticalFix20261228">
